@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="76" height="64" viewBox="0 0 76 64" fill="none" >
+    <defs>
+      <linearGradient id="k328_skirt" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#cfc8ba"/>
+        <stop offset="100%" stop-color="#b0a898"/>
+      </linearGradient>
+      <linearGradient id="k328_face" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#fcfbf8"/>
+        <stop offset="100%" stop-color="#e9e4da"/>
+      </linearGradient>
+      <linearGradient id="k328_dish" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#e6e0d5"/>
+        <stop offset="55%" stop-color="#f5f2ec"/>
+        <stop offset="100%" stop-color="#fcfbf8"/>
+      </linearGradient>
+      
+    </defs>
+
+    <rect x="2" y="8.5" width="72" height="53.5" rx="8.5"
+      fill="rgba(0,0,0,0.16)"/>
+    <rect x="3" y="6.5" width="70" height="53.5" rx="7.5"
+      fill="url(#k328_skirt)" stroke="#8d8679" stroke-width="1.5"/>
+    <path d="M 5 10.5 L 8 12 M 71 10.5 L 68 12
+             M 6 57 L 9 55 M 70 57 L 67 55"
+      stroke="rgba(255,255,255,0.45)" stroke-width="1"/>
+    <rect x="8" y="9" width="60" height="47" rx="5.5"
+      fill="url(#k328_face)" stroke="#d95535" stroke-width="1.2"/>
+    <rect x="10.5" y="11" width="55" height="42.5" rx="4" fill="url(#k328_dish)"/>
+    <line x1="14" y1="9.8" x2="62" y2="9.8"
+      stroke="rgba(255,255,255,0.85)" stroke-width="1.2" stroke-linecap="round"/>
+    
+    <text x="38" y="32.75" text-anchor="middle" dominant-baseline="central" fill="#d95535" font-family="'Cascadia Mono', 'Consolas', monospace" font-weight="600" font-size="14" letter-spacing="0.07em">ALT</text>
+    
+    <rect x="16" y="57.2" width="44" height="2" rx="1" fill="#d95535"/>
+  </svg>

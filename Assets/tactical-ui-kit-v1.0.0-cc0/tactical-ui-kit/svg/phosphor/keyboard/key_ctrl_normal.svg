@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="84" height="64" viewBox="0 0 84 64" fill="none" >
+    <defs>
+      <linearGradient id="k537_skirt" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#07170f"/>
+        <stop offset="100%" stop-color="#030a06"/>
+      </linearGradient>
+      <linearGradient id="k537_face" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#0d2218"/>
+        <stop offset="100%" stop-color="#06120c"/>
+      </linearGradient>
+      <linearGradient id="k537_dish" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#06100b"/>
+        <stop offset="55%" stop-color="#0b1c14"/>
+        <stop offset="100%" stop-color="#0d2218"/>
+      </linearGradient>
+      <pattern id="k537_scan" width="4" height="4" patternUnits="userSpaceOnUse">
+    <rect width="4" height="2" fill="rgba(48, 242, 139, 0.045)"/>
+  </pattern>
+    </defs>
+
+    <rect x="2" y="7.5" width="80" height="57" rx="8.5"
+      fill="rgba(0,0,0,0.55)"/>
+    <rect x="3" y="3" width="78" height="57" rx="7.5"
+      fill="url(#k537_skirt)" stroke="#040a07" stroke-width="1.5"/>
+    <path d="M 5 7 L 8 8.5 M 79 7 L 76 8.5
+             M 6 57 L 9 51.5 M 78 57 L 75 51.5"
+      stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+    <rect x="8" y="5.5" width="68" height="47" rx="5.5"
+      fill="url(#k537_face)" stroke="#1d6b45" stroke-width="1"/>
+    <rect x="10.5" y="7.5" width="63" height="42.5" rx="4" fill="url(#k537_dish)"/>
+    <line x1="14" y1="6.3" x2="70" y2="6.3"
+      stroke="rgba(90, 255, 175, 0.24)" stroke-width="1.2" stroke-linecap="round"/>
+    <rect x="10.5" y="7.5" width="63" height="42.5" rx="4" fill="url(#k537_scan)"/>
+    <text x="42" y="29.25" text-anchor="middle" dominant-baseline="central" fill="#7effbe" font-family="'Cascadia Mono', 'Consolas', monospace" font-weight="600" font-size="12.5" letter-spacing="0.07em">CTRL</text>
+    
+    
+  </svg>

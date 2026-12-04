@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none" >
+    <defs>
+      <linearGradient id="pm613_bg" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#081710"/>
+        <stop offset="100%" stop-color="#040c08"/>
+      </linearGradient>
+      <pattern id="pm613_scan" width="4" height="4" patternUnits="userSpaceOnUse">
+    <rect width="4" height="2" fill="rgba(48, 242, 139, 0.045)"/>
+  </pattern>
+    </defs>
+    <path d="M 2.00 2.00 L 114.00 2.00 L 126.00 14.00 L 126.00 126.00 L 126.00 126.00 L 14.00 126.00 L 2.00 114.00 L 2.00 2.00 Z" fill="url(#pm613_bg)" stroke="#040a07" stroke-width="1.5"/>
+    <path d="M 7.00 7.00 L 112.00 7.00 L 121.00 16.00 L 121.00 121.00 L 121.00 121.00 L 16.00 121.00 L 7.00 112.00 L 7.00 7.00 Z" fill="none" stroke="#1d6b45" stroke-width="1" opacity="0.85"/>
+    <path d="M 7.00 7.00 L 112.00 7.00 L 121.00 16.00 L 121.00 121.00 L 121.00 121.00 L 16.00 121.00 L 7.00 112.00 L 7.00 7.00 Z" fill="url(#pm613_scan)"/>
+    <line x1="16" y1="3" x2="112" y2="3" stroke="rgba(90, 255, 175, 0.24)" stroke-width="1.2"/>
+    
+    <rect x="2" y="2" width="4" height="124" fill="#30f28b"/>
+  </svg>

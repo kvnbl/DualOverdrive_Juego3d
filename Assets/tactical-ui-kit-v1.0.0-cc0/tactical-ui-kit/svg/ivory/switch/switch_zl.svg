@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="84" height="64" viewBox="0 0 84 64" fill="none" >
+    <defs>
+      <linearGradient id="sh394_f" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#fcfbf8"/>
+        <stop offset="100%" stop-color="#b0a898"/>
+      </linearGradient>
+    </defs>
+    <path d="M 14 14 L 58 14 C 66 14, 71 20, 71 32 L 71 48 C 71 51, 68 53, 64 53 L 24 53 C 18 53, 14 48, 14 41 Z" transform="translate(0,3)" fill="rgba(0,0,0,0.22)"/>
+    <path d="M 14 14 L 58 14 C 66 14, 71 20, 71 32 L 71 48 C 71 51, 68 53, 64 53 L 24 53 C 18 53, 14 48, 14 41 Z" fill="url(#sh394_f)" stroke="#8d8679" stroke-width="1.6"/>
+    <path d="M 14 14 L 58 14 C 66 14, 71 20, 71 32 L 71 48 C 71 51, 68 53, 64 53 L 24 53 C 18 53, 14 48, 14 41 Z" transform="scale(0.93)" style="transform-origin:42px 32px" fill="none" stroke="#ffffff" stroke-width="1"/>
+    <rect x="20" y="18" width="44" height="3" rx="1.5" fill="#d95535" opacity="0.85"/>
+    <text x="42" y="36" text-anchor="middle" dominant-baseline="central"
+      fill="#1c222b" font-family="'Bahnschrift', 'Segoe UI', sans-serif" font-weight="700" font-size="18" letter-spacing="0.06em">ZL</text>
+  </svg>

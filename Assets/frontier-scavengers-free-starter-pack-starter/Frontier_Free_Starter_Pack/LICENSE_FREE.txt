@@ -1,0 +1,24 @@
+FREE ROYALTY-FREE GAME ASSET LICENSE (V3.0 Ultimate Animations & VFX Edition)
+Pack: Frontier Scavengers & Horrors — Free Starter Pack
+--------------------------------------------------------------------------------
+
+1. GRANT OF LICENSE
+Upon downloading this free asset pack, you are granted a worldwide, non-exclusive,
+perpetual, royalty-free license to use, modify, and integrate the included 3D models
+(.glb, .fbx), sculpted 3D VFX meshes, RGBA particle flipbooks, emitter presets,
+animations, and texture atlases in an UNLIMITED number of personal, educational, indie,
+and commercial projects (video games, films, trailers, renders, VR/AR experiences,
+and web apps) with zero revenue caps or royalties.
+
+2. PERMITTED USES
+  - Unlimited commercial & non-commercial games or interactive applications.
+  - Modifying meshes, rigs, animations, VFX, UVs, and textures in Blender or any 3D tool.
+  - Distributing the assets when packaged/compiled inside a playable game or application.
+
+3. RESTRICTIONS
+  - You MAY NOT resell, redistribute, sublicense, or share the raw/standalone source files
+    (.glb, .fbx, .blend, .png, .json) as a competing 3D asset pack, template, stock model
+    bundle, or open repository where end users can extract the standalone pack as-is.
+  - You MAY NOT use these assets to train generative 3D/AI model scraping datasets.
+
+Thank you for supporting independent procedural 3D game asset creation!

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80" fill="none" >
+    <defs>
+      <linearGradient id="sl412_bg" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#ddd7cb"/>
+        <stop offset="100%" stop-color="#ebe6dc"/>
+      </linearGradient>
+      <pattern id="sl412_hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <line x1="0" y1="0" x2="0" y2="8" stroke="#4c535e" stroke-width="1.5" opacity="0.22"/>
+      </pattern>
+    </defs>
+    <path d="M 14.00 5.00 L 72.00 5.00 L 75.00 8.00 L 75.00 66.00 L 66.00 75.00 L 8.00 75.00 L 5.00 72.00 L 5.00 14.00 Z" fill="url(#sl412_bg)" stroke="#2463eb" stroke-width="1.8"/>
+    
+    
+    <rect x="10" y="10" width="8" height="8" rx="1.5" fill="#2463eb"/>
+    
+    <text x="68" y="65" text-anchor="end" fill="#4c535e" font-family="'Cascadia Mono', 'Consolas', monospace" font-weight="700" font-size="11">EQP</text>
+  </svg>

@@ -1,0 +1,122 @@
+AT-6 TARANTULA - SPIDER TANK
+FREE USE LICENSE (NO REDISTRIBUTION, NO RESALE, NO EDITS) - Version 1.0
+Copyright (c) 2026 Yordan Chinea Espino. All rights reserved.
+
+This license covers every file in this package: the 3D model in all its formats
+(.bbmodel, .obj, .mtl, .glb), the texture, the animations and the preview images
+(together, "the Asset"). By downloading or using the Asset you accept these terms.
+
+
+IN SHORT
+--------
+  YES  Use it for free in any project, personal or commercial.
+  YES  Games, Roblox experiences, apps, videos, YouTube, streams, films, renders,
+       trailers, thumbnails, ads and marketing material.
+  YES  Technical changes needed to make it work in your project (see section 2).
+  NO   Selling, reselling or giving away the Asset itself, edited or not.
+  NO   Edited versions of the Asset (recolors, remixes, kitbashes, retextures).
+  NO   Claiming that you made it.
+
+
+1. WHAT YOU CAN DO
+------------------
+You get a free, worldwide, non-exclusive, perpetual license to use the Asset as
+part of your own projects, including commercial projects that you sell or
+monetize. For example:
+  - games and apps (PC, console, mobile, web, VR), including paid games;
+  - Roblox experiences and other user-generated-content platforms;
+  - videos, YouTube content, streams, animations, films and renders;
+  - promotional material, trailers, thumbnails, store pages and ads.
+You do not have to pay anything, and the license does not end when your
+project earns money.
+
+
+2. TECHNICAL CHANGES THAT ARE ALLOWED
+-------------------------------------
+To use the Asset inside a project you may make the technical changes that are
+needed for it to work there, and nothing more:
+  - convert it to other file formats and import it into any engine or program;
+  - scale, rotate and position it;
+  - optimize it (merge or split meshes, reduce polygons, compress or resize
+    the texture for performance);
+  - set up materials, lighting, collisions, physics and scripts;
+  - play, blend, loop, speed up, slow down or re-target the included
+    animations in your engine.
+These changes must keep the Asset's design: the same shape, colors, markings
+and look.
+
+
+3. WHAT YOU CANNOT DO
+---------------------
+  a) Sell, resell, share, give away, re-upload or redistribute the Asset or any
+     part of it, as it is or changed, on its own or inside an asset pack,
+     model library, template, kit or marketplace. This includes free
+     redistribution and sites such as the Roblox Creator Store / Toolbox,
+     Sketchfab, Unity Asset Store, Fab, CGTrader, TurboSquid, itch.io and
+     similar.
+  b) Make and use or share modified versions of the Asset: recolors, new
+     textures, remixes, kitbashes or new models built from its parts.
+     (The technical changes in section 2 are allowed.)
+  c) Claim that you made the Asset, or remove or change this license and the
+     copyright notice in the package.
+  d) Use the Asset, or anything that looks like it, as a logo or trademark.
+
+
+4. GAMES, ROBLOX AND OTHER PLATFORMS
+------------------------------------
+  - You may ship the Asset inside your game or app, as long as it is part of
+    the product and not offered as a separate file to download or extract.
+  - On Roblox you may upload the model to your account to use it in your own
+    experiences. Do not publish it, or any part of it, to the Creator Store /
+    Toolbox, and do not make it copyable or distribute it as a free model.
+  - Players and viewers can of course see and play with the Asset inside your
+    game or video. That is not redistribution.
+
+
+5. CREDIT
+---------
+Credit is not required, but it is very welcome, for example:
+  "AT-6 Tarantula spider tank by Yordan Chinea Espino"
+
+
+6. OWNERSHIP
+------------
+The Asset is licensed, not sold or transferred. Yordan Chinea Espino keeps all
+rights, title and copyright in the Asset.
+
+
+7. END OF THE LICENSE
+---------------------
+If you break these terms, your license ends automatically and you must stop
+using the Asset and delete your copies. Projects you already released while
+following these terms may stay published.
+
+
+8. NO WARRANTY
+--------------
+The Asset is provided "as is", without warranty of any kind. The author is not
+liable for any damage or loss that comes from using it.
+
+
+If you need permissions that this license does not give (for example, an
+edited version or a different use), contact the author through the page where
+you downloaded the Asset.
+
+
+==========================================================================
+RESUMEN EN ESPAÑOL (solo informativo; si hay diferencias, manda el texto en
+inglés de arriba)
+==========================================================================
+  SÍ  Usarlo gratis en cualquier proyecto, personal o comercial: juegos
+      (también de pago), experiencias de Roblox, apps, vídeos, YouTube,
+      directos, películas, renders y publicidad.
+  SÍ  Los cambios técnicos necesarios para que funcione en tu proyecto:
+      convertir formato, escalar, optimizar, materiales, colisiones, scripts
+      y reproducir las animaciones incluidas.
+  NO  Vender, revender, regalar, volver a subir ni redistribuir el modelo o
+      sus partes, tal cual o modificado, ni en packs ni en tiendas (tampoco en
+      la Creator Store / Toolbox de Roblox).
+  NO  Hacer versiones modificadas (recolores, nuevas texturas, remezclas,
+      piezas para otros modelos).
+  NO  Decir que lo has hecho tú ni quitar esta licencia.
+  El crédito no es obligatorio, pero se agradece.

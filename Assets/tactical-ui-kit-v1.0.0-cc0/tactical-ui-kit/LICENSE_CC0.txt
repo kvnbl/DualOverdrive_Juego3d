@@ -1,0 +1,4 @@
+CC0 1.0 Universal (Public Domain Dedication)
+
+Tactical UI & Input Prompts Kit v1.0.0 by Big Fat Caracal.
+You can copy, modify, distribute, and use all files in commercial and non-commercial projects without asking permission or giving attribution.

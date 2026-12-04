@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none" >
+    <defs>
+      <linearGradient id="dp580_b" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#0d2218"/>
+        <stop offset="100%" stop-color="#030a06"/>
+      </linearGradient>
+    </defs>
+    <circle cx="32" cy="34" r="24" fill="rgba(0,0,0,0.4)"/>
+    <circle cx="32" cy="32" r="24" fill="url(#dp580_b)" stroke="#040a07" stroke-width="1.5"/>
+    <!-- Cross arms -->
+    <rect x="26" y="12" width="12" height="14" rx="2" fill="#06100b" stroke="#040a07" stroke-width="1.2"/>
+    <rect x="26" y="38" width="12" height="14" rx="2" fill="#06100b" stroke="#040a07" stroke-width="1.2"/>
+    <rect x="12" y="26" width="14" height="12" rx="2" fill="#30f28b" stroke="#040a07" stroke-width="1.2"/>
+    <rect x="38" y="26" width="14" height="12" rx="2" fill="#06100b" stroke="#040a07" stroke-width="1.2"/>
+    <rect x="26" y="26" width="12" height="12" fill="#06120c"/>
+    <circle cx="32" cy="32" r="3" fill="#030805"/>
+  </svg>

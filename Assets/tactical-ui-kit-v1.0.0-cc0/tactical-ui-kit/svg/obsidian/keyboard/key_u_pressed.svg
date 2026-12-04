@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none" >
+    <defs>
+      <linearGradient id="k42_skirt" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#11151d"/>
+        <stop offset="100%" stop-color="#0a0d12"/>
+      </linearGradient>
+      <linearGradient id="k42_face" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#242c38"/>
+        <stop offset="100%" stop-color="#151a22"/>
+      </linearGradient>
+      <linearGradient id="k42_dish" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#141922"/>
+        <stop offset="55%" stop-color="#1d242f"/>
+        <stop offset="100%" stop-color="#242c38"/>
+      </linearGradient>
+      
+    </defs>
+
+    <rect x="2" y="8.5" width="60" height="53.5" rx="8.5"
+      fill="rgba(0,0,0,0.35)"/>
+    <rect x="3" y="6.5" width="58" height="53.5" rx="7.5"
+      fill="url(#k42_skirt)" stroke="#090c10" stroke-width="1.5"/>
+    <path d="M 5 10.5 L 8 12 M 59 10.5 L 56 12
+             M 6 57 L 9 55 M 58 57 L 55 55"
+      stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+    <rect x="8" y="9" width="48" height="47" rx="5.5"
+      fill="url(#k42_face)" stroke="#f5a623" stroke-width="1.2"/>
+    <rect x="10.5" y="11" width="43" height="42.5" rx="4" fill="url(#k42_dish)"/>
+    <line x1="14" y1="9.8" x2="50" y2="9.8"
+      stroke="rgba(255,255,255,0.16)" stroke-width="1.2" stroke-linecap="round"/>
+    
+    <text x="32" y="32.75" text-anchor="middle" dominant-baseline="central" fill="#f5a623" font-family="'Bahnschrift', 'Segoe UI', sans-serif" font-weight="700" font-size="23" letter-spacing="0">U</text>
+    
+    <rect x="16" y="57.2" width="32" height="2" rx="1" fill="#f5a623"/>
+  </svg>

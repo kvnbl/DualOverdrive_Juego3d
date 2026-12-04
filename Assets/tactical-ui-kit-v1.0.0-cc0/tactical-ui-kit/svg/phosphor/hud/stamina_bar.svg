@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="310" height="38" viewBox="0 0 310 38" fill="none" >
+    <defs>
+      <linearGradient id="sb619_frame" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#0d2218"/>
+        <stop offset="100%" stop-color="#06120c"/>
+      </linearGradient>
+    </defs>
+    <path d="M 9.00 3.00 L 304.00 3.00 L 307.00 6.00 L 307.00 29.00 L 301.00 35.00 L 6.00 35.00 L 3.00 32.00 L 3.00 9.00 Z" transform="translate(0,2.5)" fill="rgba(0,0,0,0.4)"/>
+    <path d="M 9.00 3.00 L 304.00 3.00 L 307.00 6.00 L 307.00 29.00 L 301.00 35.00 L 6.00 35.00 L 3.00 32.00 L 3.00 9.00 Z" fill="url(#sb619_frame)" stroke="#040a07" stroke-width="1.3"/>
+    <rect x="10" y="8" width="48" height="22" rx="2.5" fill="#030805" stroke="#165235" stroke-width="1"/>
+    <text x="34" y="19.5" text-anchor="middle" dominant-baseline="central" fill="#30f28b" font-family="'Cascadia Mono', 'Consolas', monospace" font-weight="700" font-size="9.5">STAM</text>
+    <rect x="66" y="10" width="232" height="18" rx="2" fill="#030805" stroke="#165235" stroke-width="1"/>
+    <rect x="68" y="12" width="193.2" height="14" rx="1.2" fill="#30f28b"/>
+    <rect x="68" y="12" width="193.2" height="3" rx="1" fill="rgba(255,255,255,0.28)"/>
+    <text x="291" y="19.5" text-anchor="end" dominant-baseline="central" fill="#7effbe" stroke="rgba(0,0,0,0.45)" stroke-width="1.6" paint-order="stroke" font-family="'Cascadia Mono', 'Consolas', monospace" font-weight="700" font-size="10">85%</text>
+  </svg>

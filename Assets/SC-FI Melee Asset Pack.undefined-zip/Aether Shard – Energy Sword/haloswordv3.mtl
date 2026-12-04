@@ -1,0 +1,14 @@
+# MTL file - created by a modified js OBJExporter
+
+newmtl Material.003
+Tr 0.0000
+Tf 1.0000 1.0000 1.0000
+illum 1
+Pm 0.4909090995788574
+Pr 0.07727272808551788
+Pds 1
+Pl 1
+Ka 1 1 1
+Kd 0.06742201000452042 0.07062909007072449 0.8000229597091675
+Ke 1 1 1
+map_Ke emissiveMap1.png

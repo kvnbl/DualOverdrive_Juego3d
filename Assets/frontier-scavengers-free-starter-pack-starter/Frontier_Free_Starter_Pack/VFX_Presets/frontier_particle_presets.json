@@ -1,0 +1,794 @@
+{
+  "schema_version": "3.0",
+  "pack": "Frontier Scavengers, Horrors & Outpost \u2014 V3.0 Ultimate Animations & VFX Edition",
+  "sprites_dir": "Textures/VFX_Sprites",
+  "vfx_meshes_dir": "glTF/VFX",
+  "presets": {
+    "Plasma_Muzzle_Burst": {
+      "label": "Plasma Blaster Volley",
+      "mode": "burst",
+      "count": 26,
+      "lifetime_s": [
+        0.22,
+        0.48
+      ],
+      "blend": "additive",
+      "sprite": "fx_soft_glow_spark_256.png",
+      "flipbook_grid": [
+        1,
+        1
+      ],
+      "mesh_vfx": "VFX_MuzzleFlash_Star",
+      "projectile_vfx": "VFX_PlasmaBolt_Projectile",
+      "direction": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "align_to_velocity": true,
+      "speed_range": [
+        2.8,
+        7.2
+      ],
+      "spread_deg": 28.0,
+      "gravity_y": -1.2,
+      "drag": 2.8,
+      "size_start_end": [
+        0.26,
+        0.04
+      ],
+      "biome_colors": {
+        "default": [
+          "#FFF4D2",
+          "#2CEBFF"
+        ],
+        "desert": [
+          "#FFF4D2",
+          "#FFC233"
+        ],
+        "orbital": [
+          "#F5FAFF",
+          "#38F6FF"
+        ],
+        "hazard": [
+          "#FFF4D2",
+          "#94FF24"
+        ]
+      }
+    },
+    "Melee_Slash_Sparks": {
+      "label": "Energy Blade Slash & Sparks",
+      "mode": "burst",
+      "count": 32,
+      "lifetime_s": [
+        0.28,
+        0.62
+      ],
+      "blend": "additive",
+      "sprite": "fx_soft_glow_spark_256.png",
+      "flipbook_grid": [
+        1,
+        1
+      ],
+      "mesh_vfx": "VFX_SlashArc_Crescent",
+      "direction": [
+        0.0,
+        0.35,
+        0.94
+      ],
+      "align_to_velocity": true,
+      "speed_range": [
+        2.4,
+        6.4
+      ],
+      "spread_deg": 65.0,
+      "gravity_y": -4.8,
+      "drag": 2.2,
+      "size_start_end": [
+        0.24,
+        0.03
+      ],
+      "biome_colors": {
+        "default": [
+          "#2CEBFF",
+          "#388EFF"
+        ],
+        "desert": [
+          "#FFC233",
+          "#FF6E38"
+        ],
+        "orbital": [
+          "#38F6FF",
+          "#C06CFF"
+        ],
+        "hazard": [
+          "#94FF24",
+          "#FFD01F"
+        ]
+      }
+    },
+    "Boss_Stomp_Shockwave": {
+      "label": "Colossal Boss Stomp & Shockwave",
+      "mode": "burst",
+      "count": 40,
+      "lifetime_s": [
+        0.42,
+        0.92
+      ],
+      "blend": "additive",
+      "sprite": "fx_ring_shockwave_256.png",
+      "flipbook_grid": [
+        1,
+        1
+      ],
+      "mesh_vfx": "VFX_Shockwave_Ring",
+      "speed_range": [
+        2.5,
+        5.8
+      ],
+      "spread_deg": 88.0,
+      "gravity_y": -6.2,
+      "drag": 1.8,
+      "size_start_end": [
+        0.34,
+        0.08
+      ],
+      "biome_colors": {
+        "default": [
+          "#FFB024",
+          "#FF3344"
+        ],
+        "desert": [
+          "#FFE03B",
+          "#B84A27"
+        ],
+        "orbital": [
+          "#C06CFF",
+          "#38F6FF"
+        ],
+        "hazard": [
+          "#94FF24",
+          "#6EFF1F"
+        ]
+      }
+    },
+    "Explosion_Fireball_Detonation": {
+      "label": "Mutagen / Barrel Fireball Detonation",
+      "mode": "burst",
+      "count": 46,
+      "lifetime_s": [
+        0.48,
+        1.1
+      ],
+      "blend": "additive",
+      "sprite": "fx_plasma_explosion_flipbook_4x4.png",
+      "flipbook_grid": [
+        4,
+        4
+      ],
+      "mesh_vfx": "VFX_Explosion_Fireball",
+      "speed_range": [
+        1.8,
+        6.5
+      ],
+      "spread_deg": 85.0,
+      "gravity_y": 1.4,
+      "drag": 2.4,
+      "size_start_end": [
+        0.42,
+        0.85
+      ],
+      "biome_colors": {
+        "default": [
+          "#FFF4D2",
+          "#FF3344"
+        ],
+        "desert": [
+          "#FFF4D2",
+          "#FF6E38"
+        ],
+        "orbital": [
+          "#F5FAFF",
+          "#B854FF"
+        ],
+        "hazard": [
+          "#FFD01F",
+          "#6EFF1F"
+        ]
+      }
+    },
+    "Toxic_Spore_Miasma": {
+      "label": "Bioluminescent Xeno Spore Burst",
+      "mode": "burst",
+      "count": 34,
+      "lifetime_s": [
+        0.65,
+        1.45
+      ],
+      "blend": "alpha",
+      "sprite": "fx_smoke_puff_flipbook_4x4.png",
+      "flipbook_grid": [
+        4,
+        4
+      ],
+      "mesh_vfx": "VFX_SporeCloud_Burst",
+      "speed_range": [
+        0.8,
+        2.8
+      ],
+      "spread_deg": 75.0,
+      "gravity_y": 0.85,
+      "drag": 1.6,
+      "size_start_end": [
+        0.22,
+        0.58
+      ],
+      "biome_colors": {
+        "default": [
+          "#FF42C8",
+          "#78FF2E"
+        ],
+        "desert": [
+          "#FF6E38",
+          "#FFE03B"
+        ],
+        "orbital": [
+          "#9D7BFF",
+          "#4DFFE1"
+        ],
+        "hazard": [
+          "#C8FF24",
+          "#6EFF1F"
+        ]
+      }
+    },
+    "Acid_Spit_Splatter": {
+      "label": "RadCrawler Corrosive Acid Splatter",
+      "mode": "burst",
+      "count": 30,
+      "lifetime_s": [
+        0.4,
+        0.95
+      ],
+      "blend": "additive",
+      "sprite": "fx_soft_glow_spark_256.png",
+      "flipbook_grid": [
+        1,
+        1
+      ],
+      "mesh_vfx": "VFX_AcidSplash_Pool",
+      "speed_range": [
+        1.6,
+        4.8
+      ],
+      "spread_deg": 62.0,
+      "gravity_y": -7.5,
+      "drag": 1.2,
+      "size_start_end": [
+        0.25,
+        0.06
+      ],
+      "biome_colors": {
+        "default": [
+          "#78FF2E",
+          "#2CEBFF"
+        ],
+        "desert": [
+          "#FFE03B",
+          "#FF9429"
+        ],
+        "orbital": [
+          "#4DFFE1",
+          "#38F6FF"
+        ],
+        "hazard": [
+          "#6EFF1F",
+          "#C8FF24"
+        ]
+      }
+    },
+    "Fusion_Core_Arcs": {
+      "label": "Tesla / Arc Carbine Chain Lightning",
+      "mode": "burst",
+      "count": 28,
+      "lifetime_s": [
+        0.2,
+        0.46
+      ],
+      "blend": "additive",
+      "sprite": "fx_electric_arc_flipbook_2x2.png",
+      "flipbook_grid": [
+        2,
+        2
+      ],
+      "mesh_vfx": "VFX_ElectricArc_Chain",
+      "speed_range": [
+        1.5,
+        5.2
+      ],
+      "spread_deg": 55.0,
+      "gravity_y": -0.5,
+      "drag": 3.0,
+      "size_start_end": [
+        0.36,
+        0.14
+      ],
+      "biome_colors": {
+        "default": [
+          "#FFF4D2",
+          "#2CEBFF"
+        ],
+        "desert": [
+          "#FFF4D2",
+          "#FFC233"
+        ],
+        "orbital": [
+          "#F5FAFF",
+          "#9D7BFF"
+        ],
+        "hazard": [
+          "#FFF4D2",
+          "#94FF24"
+        ]
+      }
+    },
+    "Jetpack_Afterburner": {
+      "label": "Jetpack & Drone Thruster Plume",
+      "mode": "continuous",
+      "rate_hz": 38,
+      "count": 28,
+      "lifetime_s": [
+        0.22,
+        0.52
+      ],
+      "blend": "additive",
+      "sprite": "fx_plasma_explosion_flipbook_4x4.png",
+      "flipbook_grid": [
+        4,
+        4
+      ],
+      "mesh_vfx": "VFX_JetpackThruster_Plume",
+      "direction": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "speed_range": [
+        2.2,
+        5.0
+      ],
+      "spread_deg": 22.0,
+      "gravity_y": 1.2,
+      "drag": 2.0,
+      "size_start_end": [
+        0.22,
+        0.44
+      ],
+      "biome_colors": {
+        "default": [
+          "#FFB024",
+          "#2CEBFF"
+        ],
+        "desert": [
+          "#FFE03B",
+          "#FF6E38"
+        ],
+        "orbital": [
+          "#38F6FF",
+          "#C06CFF"
+        ],
+        "hazard": [
+          "#FFD01F",
+          "#94FF24"
+        ]
+      }
+    },
+    "Cryo_Vent_Steam": {
+      "label": "Pressurized Cryo-Pod & Airlock Steam",
+      "mode": "continuous",
+      "rate_hz": 24,
+      "count": 26,
+      "lifetime_s": [
+        0.55,
+        1.25
+      ],
+      "blend": "alpha",
+      "sprite": "fx_smoke_puff_flipbook_4x4.png",
+      "flipbook_grid": [
+        4,
+        4
+      ],
+      "mesh_vfx": "VFX_CryoSteam_Plume",
+      "direction": [
+        0.0,
+        0.72,
+        0.69
+      ],
+      "speed_range": [
+        1.4,
+        3.6
+      ],
+      "spread_deg": 26.0,
+      "gravity_y": 1.1,
+      "drag": 1.9,
+      "size_start_end": [
+        0.18,
+        0.62
+      ],
+      "biome_colors": {
+        "default": [
+          "#F3F6FA",
+          "#2CEBFF"
+        ],
+        "desert": [
+          "#FAF0DC",
+          "#FFC233"
+        ],
+        "orbital": [
+          "#F5FAFF",
+          "#38F6FF"
+        ],
+        "hazard": [
+          "#F4F5EB",
+          "#94FF24"
+        ]
+      }
+    },
+    "Holo_Shield_Hit_Ripple": {
+      "label": "Geodesic Energy Shield & Lock-On",
+      "mode": "burst",
+      "count": 30,
+      "lifetime_s": [
+        0.35,
+        0.78
+      ],
+      "blend": "additive",
+      "sprite": "fx_ring_shockwave_256.png",
+      "flipbook_grid": [
+        1,
+        1
+      ],
+      "mesh_vfx": "VFX_EnergyShield_Dome",
+      "reticle_vfx": "VFX_HoloTarget_Reticle",
+      "speed_range": [
+        1.2,
+        3.8
+      ],
+      "spread_deg": 80.0,
+      "gravity_y": 0.6,
+      "drag": 2.5,
+      "size_start_end": [
+        0.24,
+        0.46
+      ],
+      "biome_colors": {
+        "default": [
+          "#2CEBFF",
+          "#388EFF"
+        ],
+        "desert": [
+          "#FFC233",
+          "#FF9429"
+        ],
+        "orbital": [
+          "#38F6FF",
+          "#9D7BFF"
+        ],
+        "hazard": [
+          "#94FF24",
+          "#FFD01F"
+        ]
+      }
+    },
+    "Orbital_Ion_Cannon_Strike": {
+      "label": "\u2605 Ultimate: Orbital Ion Cannon Sky-Beam",
+      "mode": "burst",
+      "count": 56,
+      "lifetime_s": [
+        0.55,
+        1.35
+      ],
+      "blend": "additive",
+      "sprite": "fx_ring_shockwave_256.png",
+      "flipbook_grid": [
+        1,
+        1
+      ],
+      "mesh_vfx": "VFX_OrbitalLaser_Pillar",
+      "reticle_vfx": "VFX_HoloTarget_Reticle",
+      "direction": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "radial_accel": -6.0,
+      "tangential_accel": 8.0,
+      "speed_range": [
+        2.2,
+        7.8
+      ],
+      "spread_deg": 88.0,
+      "gravity_y": 1.6,
+      "drag": 2.0,
+      "size_start_end": [
+        0.42,
+        0.95
+      ],
+      "biome_colors": {
+        "default": [
+          "#FFF4D2",
+          "#2CEBFF"
+        ],
+        "desert": [
+          "#FFF4D2",
+          "#FFB024"
+        ],
+        "orbital": [
+          "#F5FAFF",
+          "#38F6FF"
+        ],
+        "hazard": [
+          "#FFF4D2",
+          "#94FF24"
+        ]
+      }
+    },
+    "Tectonic_Crater_Slam": {
+      "label": "\u2605 Ultimate: Tectonic Crater & Shrapnel Rupture",
+      "mode": "burst",
+      "count": 48,
+      "lifetime_s": [
+        0.48,
+        1.15
+      ],
+      "blend": "additive",
+      "sprite": "fx_shatter_shards_256.png",
+      "flipbook_grid": [
+        1,
+        1
+      ],
+      "mesh_vfx": "VFX_MeteorCrater_Eruption",
+      "direction": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "align_to_velocity": true,
+      "speed_range": [
+        3.2,
+        8.6
+      ],
+      "spread_deg": 78.0,
+      "gravity_y": -7.8,
+      "drag": 1.4,
+      "size_start_end": [
+        0.34,
+        0.1
+      ],
+      "biome_colors": {
+        "default": [
+          "#FFB024",
+          "#FF3344"
+        ],
+        "desert": [
+          "#FFE03B",
+          "#C45B2C"
+        ],
+        "orbital": [
+          "#C06CFF",
+          "#38F6FF"
+        ],
+        "hazard": [
+          "#FFD01F",
+          "#6EFF1F"
+        ]
+      }
+    },
+    "Whirlwind_Blade_Cyclone": {
+      "label": "\u2605 Ultimate: 720\u00b0 Whirlwind Blade Cyclone",
+      "mode": "burst",
+      "count": 44,
+      "lifetime_s": [
+        0.45,
+        0.98
+      ],
+      "blend": "additive",
+      "sprite": "fx_slash_crescent_flipbook_2x2.png",
+      "flipbook_grid": [
+        2,
+        2
+      ],
+      "mesh_vfx": "VFX_TornadoVortex_Slash",
+      "direction": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "radial_accel": -3.0,
+      "tangential_accel": 14.0,
+      "speed_range": [
+        2.4,
+        6.8
+      ],
+      "spread_deg": 85.0,
+      "gravity_y": 2.2,
+      "drag": 2.1,
+      "size_start_end": [
+        0.38,
+        0.72
+      ],
+      "biome_colors": {
+        "default": [
+          "#2CEBFF",
+          "#388EFF"
+        ],
+        "desert": [
+          "#FFC233",
+          "#FF6E38"
+        ],
+        "orbital": [
+          "#38F6FF",
+          "#C06CFF"
+        ],
+        "hazard": [
+          "#94FF24",
+          "#FFD01F"
+        ]
+      }
+    },
+    "Void_Singularity_Implosion": {
+      "label": "\u2605 Ultimate: Void Singularity Gravity Collapse",
+      "mode": "burst",
+      "count": 52,
+      "lifetime_s": [
+        0.6,
+        1.3
+      ],
+      "blend": "additive",
+      "sprite": "fx_vortex_swirl_flipbook_4x4.png",
+      "flipbook_grid": [
+        4,
+        4
+      ],
+      "mesh_vfx": "VFX_VoidSingularity_Sphere",
+      "direction": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "radial_accel": -14.0,
+      "tangential_accel": 10.0,
+      "speed_range": [
+        1.8,
+        6.2
+      ],
+      "spread_deg": 90.0,
+      "gravity_y": 0.0,
+      "drag": 2.4,
+      "size_start_end": [
+        0.54,
+        0.12
+      ],
+      "biome_colors": {
+        "default": [
+          "#B854FF",
+          "#2CEBFF"
+        ],
+        "desert": [
+          "#FF6E38",
+          "#FFC233"
+        ],
+        "orbital": [
+          "#9D7BFF",
+          "#38F6FF"
+        ],
+        "hazard": [
+          "#C8FF24",
+          "#6EFF1F"
+        ]
+      }
+    },
+    "Biotic_Crystal_Supernova": {
+      "label": "\u2605 Ultimate: Biotic / Cryo Crystal Supernova",
+      "mode": "burst",
+      "count": 46,
+      "lifetime_s": [
+        0.55,
+        1.25
+      ],
+      "blend": "additive",
+      "sprite": "fx_shatter_shards_256.png",
+      "flipbook_grid": [
+        1,
+        1
+      ],
+      "mesh_vfx": "VFX_CrystalNova_Burst",
+      "direction": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "tangential_accel": 5.0,
+      "speed_range": [
+        2.0,
+        6.4
+      ],
+      "spread_deg": 82.0,
+      "gravity_y": 1.2,
+      "drag": 1.9,
+      "size_start_end": [
+        0.32,
+        0.08
+      ],
+      "biome_colors": {
+        "default": [
+          "#2CEBFF",
+          "#78FF2E"
+        ],
+        "desert": [
+          "#FFF4D2",
+          "#FFC233"
+        ],
+        "orbital": [
+          "#F5FAFF",
+          "#4DFFE1"
+        ],
+        "hazard": [
+          "#94FF24",
+          "#2CEBFF"
+        ]
+      }
+    },
+    "Hyper_Railbeam_Volley": {
+      "label": "\u2605 Ultimate: Hyper-Railgun & Overdrive Lance",
+      "mode": "burst",
+      "count": 42,
+      "lifetime_s": [
+        0.28,
+        0.68
+      ],
+      "blend": "additive",
+      "sprite": "fx_electric_arc_flipbook_2x2.png",
+      "flipbook_grid": [
+        2,
+        2
+      ],
+      "mesh_vfx": "VFX_PlasmaBeam_Lance",
+      "direction": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "align_to_velocity": true,
+      "speed_range": [
+        4.0,
+        11.5
+      ],
+      "spread_deg": 24.0,
+      "gravity_y": -0.4,
+      "drag": 2.6,
+      "size_start_end": [
+        0.36,
+        0.1
+      ],
+      "biome_colors": {
+        "default": [
+          "#FFF4D2",
+          "#2CEBFF"
+        ],
+        "desert": [
+          "#FFF4D2",
+          "#FFB024"
+        ],
+        "orbital": [
+          "#F5FAFF",
+          "#C06CFF"
+        ],
+        "hazard": [
+          "#FFF4D2",
+          "#94FF24"
+        ]
+      }
+    }
+  }
+}

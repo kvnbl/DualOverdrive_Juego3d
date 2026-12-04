@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none" >
+    <defs>
+      <linearGradient id="pm188_bg" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#171d26"/>
+        <stop offset="100%" stop-color="#0f131a"/>
+      </linearGradient>
+      
+    </defs>
+    <path d="M 8.00 2.00 L 120.00 2.00 L 126.00 8.00 L 126.00 120.00 L 120.00 126.00 L 8.00 126.00 L 2.00 120.00 L 2.00 8.00 Z" fill="url(#pm188_bg)" stroke="#090c10" stroke-width="1.5"/>
+    <path d="M 10.00 7.00 L 118.00 7.00 L 121.00 10.00 L 121.00 118.00 L 118.00 121.00 L 10.00 121.00 L 7.00 118.00 L 7.00 10.00 Z" fill="none" stroke="#384354" stroke-width="1" opacity="0.85"/>
+    
+    <line x1="16" y1="3" x2="112" y2="3" stroke="rgba(255,255,255,0.16)" stroke-width="1.2"/>
+    
+    
+  </svg>

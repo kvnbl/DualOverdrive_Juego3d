@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="168" height="48" viewBox="0 0 168 48" fill="none" >
+    <defs>
+      <linearGradient id="ct636_btn" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#030805"/><stop offset="100%" stop-color="#030805"/>
+      </linearGradient>
+    </defs>
+    
+    <path d="M 13.00 4.00 L 161.00 4.00 L 164.00 7.00 L 164.00 34.00 L 155.00 43.00 L 7.00 43.00 L 4.00 40.00 L 4.00 13.00 Z" fill="url(#ct636_btn)" stroke="#1d6b45" stroke-width="1.4" opacity="0.6"/>
+    
+    <rect x="14" y="17" width="4" height="11" rx="1" fill="#3b996b"/>
+    <text x="87" y="22.5" text-anchor="middle" dominant-baseline="central" fill="#3b996b" font-family="'Cascadia Mono', 'Consolas', monospace" font-weight="700" font-size="14" letter-spacing="0.12em">LOCKED</text>
+  </svg>

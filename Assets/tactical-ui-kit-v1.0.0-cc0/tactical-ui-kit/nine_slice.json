@@ -1,0 +1,201 @@
+{
+  "scales": [
+    "1x",
+    "2x",
+    "4x"
+  ],
+  "assets": {
+    "panel_primary_9slice": {
+      "baseSize": [
+        128,
+        128
+      ],
+      "1x": {
+        "left": 24,
+        "top": 24,
+        "right": 24,
+        "bottom": 24
+      },
+      "2x": {
+        "left": 48,
+        "top": 48,
+        "right": 48,
+        "bottom": 48
+      },
+      "4x": {
+        "left": 96,
+        "top": 96,
+        "right": 96,
+        "bottom": 96
+      }
+    },
+    "panel_modal_9slice": {
+      "baseSize": [
+        128,
+        128
+      ],
+      "1x": {
+        "left": 24,
+        "top": 24,
+        "right": 24,
+        "bottom": 24
+      },
+      "2x": {
+        "left": 48,
+        "top": 48,
+        "right": 48,
+        "bottom": 48
+      },
+      "4x": {
+        "left": 96,
+        "top": 96,
+        "right": 96,
+        "bottom": 96
+      }
+    },
+    "panel_tooltip_9slice": {
+      "baseSize": [
+        128,
+        128
+      ],
+      "1x": {
+        "left": 24,
+        "top": 24,
+        "right": 24,
+        "bottom": 24
+      },
+      "2x": {
+        "left": 48,
+        "top": 48,
+        "right": 48,
+        "bottom": 48
+      },
+      "4x": {
+        "left": 96,
+        "top": 96,
+        "right": 96,
+        "bottom": 96
+      }
+    },
+    "panel_banner_9slice": {
+      "baseSize": [
+        128,
+        128
+      ],
+      "1x": {
+        "left": 24,
+        "top": 24,
+        "right": 24,
+        "bottom": 24
+      },
+      "2x": {
+        "left": 48,
+        "top": 48,
+        "right": 48,
+        "bottom": 48
+      },
+      "4x": {
+        "left": 96,
+        "top": 96,
+        "right": 96,
+        "bottom": 96
+      }
+    },
+    "btn_normal": {
+      "baseSize": [
+        168,
+        48
+      ],
+      "1x": {
+        "left": 20,
+        "top": 14,
+        "right": 20,
+        "bottom": 14
+      },
+      "2x": {
+        "left": 40,
+        "top": 28,
+        "right": 40,
+        "bottom": 28
+      },
+      "4x": {
+        "left": 80,
+        "top": 56,
+        "right": 80,
+        "bottom": 56
+      }
+    },
+    "btn_hover": {
+      "baseSize": [
+        168,
+        48
+      ],
+      "1x": {
+        "left": 20,
+        "top": 14,
+        "right": 20,
+        "bottom": 14
+      },
+      "2x": {
+        "left": 40,
+        "top": 28,
+        "right": 40,
+        "bottom": 28
+      },
+      "4x": {
+        "left": 80,
+        "top": 56,
+        "right": 80,
+        "bottom": 56
+      }
+    },
+    "btn_pressed": {
+      "baseSize": [
+        168,
+        48
+      ],
+      "1x": {
+        "left": 20,
+        "top": 14,
+        "right": 20,
+        "bottom": 14
+      },
+      "2x": {
+        "left": 40,
+        "top": 28,
+        "right": 40,
+        "bottom": 28
+      },
+      "4x": {
+        "left": 80,
+        "top": 56,
+        "right": 80,
+        "bottom": 56
+      }
+    },
+    "btn_disabled": {
+      "baseSize": [
+        168,
+        48
+      ],
+      "1x": {
+        "left": 20,
+        "top": 14,
+        "right": 20,
+        "bottom": 14
+      },
+      "2x": {
+        "left": 40,
+        "top": 28,
+        "right": 40,
+        "bottom": 28
+      },
+      "4x": {
+        "left": 80,
+        "top": 56,
+        "right": 80,
+        "bottom": 56
+      }
+    }
+  }
+}

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="108" height="64" viewBox="0 0 108 64" fill="none" >
+    <defs>
+      <linearGradient id="k121_skirt" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#11151d"/>
+        <stop offset="100%" stop-color="#0a0d12"/>
+      </linearGradient>
+      <linearGradient id="k121_face" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#242c38"/>
+        <stop offset="100%" stop-color="#151a22"/>
+      </linearGradient>
+      <linearGradient id="k121_dish" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#141922"/>
+        <stop offset="55%" stop-color="#1d242f"/>
+        <stop offset="100%" stop-color="#242c38"/>
+      </linearGradient>
+      
+    </defs>
+
+    <rect x="2" y="7.5" width="104" height="57" rx="8.5"
+      fill="rgba(0,0,0,0.55)"/>
+    <rect x="3" y="3" width="102" height="57" rx="7.5"
+      fill="url(#k121_skirt)" stroke="#090c10" stroke-width="1.5"/>
+    <path d="M 5 7 L 8 8.5 M 103 7 L 100 8.5
+             M 6 57 L 9 51.5 M 102 57 L 99 51.5"
+      stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+    <rect x="8" y="5.5" width="92" height="47" rx="5.5"
+      fill="url(#k121_face)" stroke="#384354" stroke-width="1"/>
+    <rect x="10.5" y="7.5" width="87" height="42.5" rx="4" fill="url(#k121_dish)"/>
+    <line x1="14" y1="6.3" x2="94" y2="6.3"
+      stroke="rgba(255,255,255,0.16)" stroke-width="1.2" stroke-linecap="round"/>
+    
+    
+      <path d="M 30 29.25 L 37 23.25 H 49 V 35.25 H 37 Z" stroke="#eef3f9" stroke-width="1.8" stroke-linejoin="round"/>
+      <text x="67" y="29.25" text-anchor="middle" dominant-baseline="central" fill="#eef3f9" font-family="'Cascadia Mono', 'Consolas', monospace" font-weight="600" font-size="12" letter-spacing="0.06em">BKSP</text>
+    
+    
+    
+  </svg>
