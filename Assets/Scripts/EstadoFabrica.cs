@@ -43,6 +43,7 @@ public class EstadoFabrica : MonoBehaviour
         checkpoint = -1;
         salaSuperada = sableRecogido = false;
     }
+    public static void ReiniciarProgreso()=>ReiniciarSesion();
 
     private void Awake()
     {
@@ -101,6 +102,7 @@ public class EstadoFabrica : MonoBehaviour
 
     private void OnGUI()
     {
+        if(MenuJuego.Instancia!=null||InterfazTactica.Activa!=null)return;
         if (VictoriaEnCurso || VictoriaCompletada)
             return;
         if (titulo == null)

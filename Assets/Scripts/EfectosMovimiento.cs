@@ -12,6 +12,7 @@ public class EfectosMovimiento : MonoBehaviour
     private Collider colision;
     private bool estabaEnSuelo;
     private float tiempoEnAire;
+    private float siguienteAnillo;
 
     private void Awake()
     {
@@ -35,10 +36,11 @@ public class EfectosMovimiento : MonoBehaviour
 
     private void LateUpdate()
     {
+        if(movimiento.EnImpulso && Time.time>=siguienteAnillo) { EmitirDash(); siguienteAnillo=Time.time+.055f; }
         if (!movimiento.EnSuelo) tiempoEnAire += Time.deltaTime;
         else
         {
-            if (!estabaEnSuelo && tiempoEnAire > 0.08f) Mostrar(prefabAterrizaje, PosicionPies());
+            if (!estabaEnSuelo && tiempoEnAire > 0.08f) MostrarSuelo(prefabAterrizaje);
             tiempoEnAire = 0f;
         }
         estabaEnSuelo = movimiento.EnSuelo;
@@ -46,13 +48,24 @@ public class EfectosMovimiento : MonoBehaviour
 
     private Vector3 PosicionPies() => puntoPies != null ? puntoPies.position :
         colision != null ? new Vector3(colision.bounds.center.x, colision.bounds.min.y + 0.02f, colision.bounds.center.z) : transform.position;
-    private void MostrarSalto() => Mostrar(prefabSalto, PosicionPies());
-    private void MostrarDash() => Mostrar(prefabDash, puntoDash != null ? puntoDash.position : transform.position);
+    private void MostrarSalto() => MostrarSuelo(prefabSalto);
+    private void MostrarDash() { EmitirDash(); siguienteAnillo=Time.time+.055f; }
+    private void EmitirDash()
+    {
+        Vector3 dir=movimiento.ObtenerDireccion();
+        if(dir.sqrMagnitude<.01f) dir=transform.forward;
+        Mostrar(prefabDash,(puntoDash!=null?puntoDash.position:colision!=null?colision.bounds.center:transform.position)-dir.normalized*.65f,Quaternion.LookRotation(dir));
+    }
+    private void MostrarSuelo(GameObject prefab)
+    {
+        Vector3 p=PosicionPies(),normal=Vector3.up;
+        if(Physics.Raycast(p+Vector3.up*.3f,Vector3.down,out var hit,.8f,CapasJuego.Escenario,QueryTriggerInteraction.Ignore)) { p=hit.point+hit.normal*.045f; normal=hit.normal; }
+        Mostrar(prefab,p,Quaternion.FromToRotation(Vector3.forward,normal));
+    }
 
-    private void Mostrar(GameObject prefab, Vector3 posicion)
+    private void Mostrar(GameObject prefab, Vector3 posicion, Quaternion giro)
     {
         if (prefab == null) return;
-        Quaternion giro = Quaternion.LookRotation(movimiento.ObtenerDireccion()) * prefab.transform.localRotation;
         var efecto = Instantiate(prefab, posicion, giro);
         float duracion = 1f;
         foreach (var particulas in efecto.GetComponentsInChildren<ParticleSystem>(true))

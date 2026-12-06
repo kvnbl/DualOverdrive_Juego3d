@@ -29,7 +29,7 @@ public class CinematicaVictoria : MonoBehaviour
             actor.enabled = false;
             if (actor.TryGetComponent(out Rigidbody rb))
             {
-                rb.linearVelocity = Vector3.zero;
+                if (!rb.isKinematic) rb.linearVelocity = Vector3.zero;
                 rb.isKinematic = true;
             }
 
@@ -74,7 +74,8 @@ public class CinematicaVictoria : MonoBehaviour
         }
 
         yield return new WaitForSeconds(0.5f);
-        AudioManager.Reproducir(SonidoJuego.Teletransporte, inicio);
+        EfectoTeletransporte.Emitir(personaje.transform,1.4f);
+        if(control!=null){var companero=control.Robot==personaje?control.Dron:control.Robot;if(companero!=null&&companero.GetComponent<VidaRobot>().EstaVivo())EfectoTeletransporte.Emitir(companero.transform,1.4f);}
         var negro = new GameObject("Fundido final");
         var canvas = negro.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
@@ -105,7 +106,8 @@ public class CinematicaVictoria : MonoBehaviour
         if (estado != null)
             estado.CompletarVictoria();
         Cursor.lockState = CursorLockMode.None;
-        Cursor.visible = false;
+        Cursor.visible = true;
+        MenuJuego.Instancia?.MostrarVictoria();
         Time.timeScale = 0;
     }
 

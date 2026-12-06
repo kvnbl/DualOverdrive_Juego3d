@@ -13,6 +13,12 @@ public class JefeSpiderTank : MonoBehaviour, IRespuestaMuerteEnemigo
     private GameObject prefabBala;
     [SerializeField]
     private Transform visual, puntoDisparo;
+    [SerializeField] private Transform[] puntosDisparo=System.Array.Empty<Transform>();
+    [SerializeField,Min(.1f)] private float escalaBalas=1.8f;
+    [SerializeField,Min(.05f)] private float radioBalas=.38f;
+    private int siguienteArma;
+    private bool estabaIncapacitado;
+    public bool Incapacitado=>EstadoImpactoEnemigo.ImpideActuar(this)||(TryGetComponent<ResistenciaJefe>(out var r)&&r.Desprotegido);
     [SerializeField]
     private float radioActivacion = 21f;
     [SerializeField]
@@ -28,6 +34,29 @@ public class JefeSpiderTank : MonoBehaviour, IRespuestaMuerteEnemigo
     private float anticipacionEmbestida = 1.1f;
     [SerializeField, Min(1)]
     private int danioDisparo = 2, danioEmbestida = 3;
+    [SerializeField, Min(1)] private int danioArea = 3;
+    [SerializeField, Min(.5f)] private float ritmoAtaques = 1.2f;
+    [SerializeField, Min(1f)] private float velocidadDisparo = 13f;
+    [Header("Refuerzos dentro de la sala")]
+    [SerializeField] private GameObject[] prefabsRefuerzos;
+    [SerializeField, Min(1)] private int maximoRefuerzosVivos = 4;
+    [SerializeField, Min(1)] private int refuerzosPorOleada = 2;
+    [SerializeField, Min(1f)] private float primeraOleada = 6f;
+    [SerializeField, Min(1f)] private float intervaloRefuerzos = 10f;
+    [SerializeField, Min(1f)] private float distanciaSeguraRefuerzos = 6f;
+    [Header("Destruccion")]
+    [SerializeField] private GameObject prefabExplosion;
+    [Header("Captura del robot")]
+    [SerializeField] private JaulaEnergia prefabJaula;
+    [SerializeField,Range(.1f,.9f)] private float umbralCaptura=.65f;
+    private JaulaEnergia jaula;
+    private bool capturaUsada,preparandoCaptura;
+    private float reintentarCaptura;
+    public bool RobotCapturado => jaula!=null&&!jaula.Liberada;
+    private readonly List<VidaEnemigo> refuerzos = new List<VidaEnemigo>();
+    private float proximaOleada;
+    private Vector3 centroDestruccion;
+    public int RefuerzosVivos { get { refuerzos.RemoveAll(e => e == null || !e.EstaVivo()); return refuerzos.Count; } }
     [SerializeField]
     private Vector2 tamanoZona = new Vector2(26f, 26f);
     private Vector2 limiteX, limiteZ;
@@ -47,7 +76,7 @@ public class JefeSpiderTank : MonoBehaviour, IRespuestaMuerteEnemigo
     public bool Derrotado { get; private set; }
 
     public string EstadoMovimiento { get; private set; } = "Inactivo";
-    public float PorcentajeVida => vida != null ? (float)vida.ObtenerVidaActual() / Mathf.Max(1, vida.ObtenerVidaMaxima()) : 1;
+    public float PorcentajeVida => vida != null ? vida.VidaActualExacta / Mathf.Max(1, vida.ObtenerVidaMaxima()) : 1;
     private bool FaseDos => PorcentajeVida <= 0.5f;
     private Transform Objetivo => control != null ? control.ObtenerPersonajeActual() : null;
     private void Awake()
@@ -69,6 +98,7 @@ public class JefeSpiderTank : MonoBehaviour, IRespuestaMuerteEnemigo
 
     private void Update()
     {
+        if(Incapacitado){if(!estabaIncapacitado)InterrumpirPorImpacto();estabaIncapacitado=true;return;}estabaIncapacitado=false;
         if (Derrotado || Objetivo == null || !Objetivo.gameObject.activeInHierarchy)
             return;
         if (!Activo)
@@ -80,20 +110,35 @@ public class JefeSpiderTank : MonoBehaviour, IRespuestaMuerteEnemigo
 
         if (visual != null)
             visual.localPosition = posicionVisual + Vector3.up * Mathf.Sin(Time.time * 3) * 0.035f;
+        if(RobotCapturado||preparandoCaptura)return;
+        if(!capturaUsada&&Time.time>=reintentarCaptura&&PorcentajeVida<=umbralCaptura&&PuedeCapturar())
+        {
+            StopAllCoroutines();rutinaActiva=false;embistiendo=preparandoCarga=puedeCaminar=false;
+            foreach(var b in balas)if(b!=null)Destroy(b);
+            foreach(var m in FindObjectsByType<MisilAreaJefe>(FindObjectsSortMode.None))Destroy(m.gameObject);
+            StartCoroutine(AvisarCaptura());return;
+        }
         if (!rutinaActiva)
             StartCoroutine(Atacar());
+        if (Time.time >= proximaOleada)
+        {
+            ConvocarRefuerzos();
+            proximaOleada = Time.time + intervaloRefuerzos * (FaseDos ? .75f : 1f);
+        }
     }
 
     private void FixedUpdate()
     {
+        if(Incapacitado)return;
         if (!Activo || Derrotado || Objetivo == null || cuerpo == null)
             return;
+        if(preparandoCaptura){EstadoMovimiento="Preparando captura";return;}
         EstadoMovimiento = "Esperando";
         Vector3 mirada = Vector3.ProjectOnPlane(Objetivo.position - cuerpo.position, Vector3.up);
         if (!embistiendo && !preparandoCarga && mirada.sqrMagnitude > 0.01f)
             cuerpo.MoveRotation(Quaternion.RotateTowards(cuerpo.rotation, Quaternion.LookRotation(mirada), 45 * Time.fixedDeltaTime));
         Vector3 rumbo = embistiendo ? direccionCarga : Vector3.zero;
-        if (!embistiendo && puedeCaminar)
+        if (!embistiendo && (puedeCaminar||RobotCapturado))
         {
             Vector3 hacia = Vector3.ProjectOnPlane(Objetivo.position - transform.position, Vector3.up);
             rumbo = Vector3.Cross(Vector3.up, hacia.normalized) * Mathf.Sign(Mathf.Sin(Time.time * 0.35f));
@@ -163,11 +208,28 @@ public class JefeSpiderTank : MonoBehaviour, IRespuestaMuerteEnemigo
     }
 
     public void ConfigurarSala(BoxCollider zona) => limitesSala = zona;
+    private bool PuedeCapturar()=>prefabJaula!=null&&control!=null&&control.Robot!=null&&control.Dron!=null&&control.Robot.gameObject.activeInHierarchy&&control.Dron.gameObject.activeInHierarchy&&control.Robot.EnSuelo&&!control.RobotAtrapado;
+    private IEnumerator AvisarCaptura()
+    {
+        preparandoCaptura=true;AudioManager.Reproducir(SonidoJuego.AlertaJefe,transform.position);
+        yield return new WaitForSeconds(1);
+        IntentarCapturaRobot();preparandoCaptura=false;reintentarCaptura=Time.time+4;
+    }
+    public bool IntentarCapturaRobot()
+    {
+        if(capturaUsada||Derrotado||Incapacitado||!PuedeCapturar())return false;
+        var nueva=Instantiate(prefabJaula,control.Robot.transform.position,Quaternion.identity);
+        if(!nueva.Capturar(control)){Destroy(nueva.gameObject);return false;}
+        jaula=nueva;capturaUsada=true;rutinaActiva=false;vida.Protegido=true;
+        nueva.AlLiberar+=()=>{if(vida!=null)vida.Protegido=false;};return true;
+    }
 
     public void Activar()
     {
         if (Activo || Derrotado) return;
         Activo = true;
+        proximaOleada = Time.time + primeraOleada;
+        AudioManager.IniciarMusicaJefe();
         if (puertaEntrada != null) puertaEntrada.Bloquear(true);
     }
 
@@ -178,7 +240,7 @@ public class JefeSpiderTank : MonoBehaviour, IRespuestaMuerteEnemigo
         AudioManager.Reproducir(SonidoJuego.AlertaJefe, transform.position);
         if (patron == 0)
         {
-            yield return new WaitForSeconds(FaseDos ? 0.75f : 1f);
+            yield return PausaAtaque(FaseDos ? 0.75f : 1f);
             for (int rafaga = 0; rafaga < (FaseDos ? 3 : 2); rafaga++)
             {
                 if (Objetivo == null)
@@ -187,7 +249,7 @@ public class JefeSpiderTank : MonoBehaviour, IRespuestaMuerteEnemigo
                 int cantidad = FaseDos ? 7 : 5;
                 for (int i = 0; i < cantidad; i++)
                     Disparar(Quaternion.AngleAxis((i - (cantidad - 1) * 0.5f) * 10, Vector3.up) * direccion, puntoDisparo.position);
-                yield return new WaitForSeconds(FaseDos ? 0.5f : 0.7f);
+                yield return PausaAtaque(FaseDos ? 0.5f : 0.7f);
             }
         }
         else if (patron == 1)
@@ -204,20 +266,20 @@ public class JefeSpiderTank : MonoBehaviour, IRespuestaMuerteEnemigo
                 else
                     destino.y = alturaSuelo;
                 float radio = FaseDos ? 3.2f : 2.7f;
-                yield return new WaitForSeconds(FaseDos ? 0.3f : 0.45f);
-                MisilAreaJefe.Lanzar(puntoDisparo.position, destino, radio, FaseDos ? 0.85f : 1.05f);
-                yield return new WaitForSeconds(0.35f);
+                yield return PausaAtaque(FaseDos ? 0.3f : 0.45f);
+                MisilAreaJefe.Lanzar(puntoDisparo.position, destino, radio, (FaseDos ? .85f : 1.05f) / ritmoAtaques, danioArea);
+                yield return PausaAtaque(0.35f);
             }
         }
         else if (patron == 2)
         {
-            yield return new WaitForSeconds(1f);
+            yield return PausaAtaque(1f);
             for (int anillo = 0; anillo < (FaseDos ? 3 : 2); anillo++)
             {
                 int cantidad = FaseDos ? 14 : 12;
                 for (int i = 0; i < cantidad; i++)
                     Disparar(Quaternion.Euler(0, (i + anillo * 0.5f) * 360f / cantidad, 0) * Vector3.forward, transform.position + Vector3.up * 1.05f);
-                yield return new WaitForSeconds(FaseDos ? 0.5f : 0.75f);
+                yield return PausaAtaque(FaseDos ? 0.5f : 0.75f);
             }
         }
         else
@@ -232,7 +294,7 @@ public class JefeSpiderTank : MonoBehaviour, IRespuestaMuerteEnemigo
                     cuerpo.rotation = Quaternion.LookRotation(direccionCarga);
                 else
                     transform.rotation = Quaternion.LookRotation(direccionCarga);
-                yield return new WaitForSeconds(FaseDos ? anticipacionEmbestida * 0.8f : anticipacionEmbestida);
+                yield return PausaAtaque(FaseDos ? anticipacionEmbestida * 0.8f : anticipacionEmbestida);
                 preparandoCarga = false;
                 alcanzados.Clear();
                 embistiendo = true;
@@ -246,16 +308,20 @@ public class JefeSpiderTank : MonoBehaviour, IRespuestaMuerteEnemigo
 
         // Ventana segura para acercarse con el sable.
         puedeCaminar = true;
-        yield return new WaitForSeconds(FaseDos ? recuperacion * 0.8f : recuperacion);
+        yield return PausaAtaque(FaseDos ? recuperacion * 0.8f : recuperacion);
         patron = (patron + 1) % 4;
         rutinaActiva = false;
     }
 
     private void Disparar(Vector3 direccion, Vector3 origen)
     {
+        if(Incapacitado||Derrotado)return;
+        if(puntosDisparo!=null&&puntosDisparo.Length>0){var arma=puntosDisparo[siguienteArma++%puntosDisparo.Length];if(arma!=null){Vector3 objetivo=origen+direccion*30;origen=arma.position;direccion=(objetivo-origen).normalized;}}
+        GetComponent<AnimacionSpiderTank>()?.Retroceso();
         var bala = new GameObject("Bala_SpiderTank");
         bala.transform.position = origen;
-        bala.AddComponent<ProyectilEnemigo>().Preparar(prefabBala, direccion, FaseDos ? 12f : 9f, 40, danioDisparo, CapasJuego.DisparoEnemigo);
+        var proyectil=bala.AddComponent<ProyectilEnemigo>();proyectil.Preparar(prefabBala, direccion, velocidadDisparo * (FaseDos ? 1.2f : 1f), 40, danioDisparo, CapasJuego.DisparoEnemigo);proyectil.CambiarTamano(escalaBalas,radioBalas);
+        EfectosCombate.Pulso(origen,.35f,new Color(1,.65f,.12f));
         balas.RemoveAll(b => b == null);
         balas.Add(bala);
         AudioManager.Reproducir(SonidoJuego.DisparoEnemigo, origen, 0.65f);
@@ -266,8 +332,13 @@ public class JefeSpiderTank : MonoBehaviour, IRespuestaMuerteEnemigo
         if (Derrotado)
             return -1;
         Derrotado = true;
+        if(cuerpo!=null){if(!cuerpo.isKinematic){cuerpo.linearVelocity=Vector3.zero;cuerpo.angularVelocity=Vector3.zero;}cuerpo.isKinematic=true;}
+        if(jaula!=null)jaula.Liberar();
+        centroDestruccion = colision != null ? colision.bounds.center : transform.position + Vector3.up * 2f;
+        AudioManager.IniciarMusicaNivel();
         embistiendo = preparandoCarga = puedeCaminar = false;
         StopAllCoroutines();
+        LimpiarRefuerzos();
         foreach (var bala in balas)
             if (bala != null)
                 Destroy(bala);
@@ -275,11 +346,8 @@ public class JefeSpiderTank : MonoBehaviour, IRespuestaMuerteEnemigo
             Destroy(misil.gameObject);
         foreach (var c in GetComponentsInChildren<Collider>())
             c.enabled = false;
-        if (puertaEntrada != null)
-        {
-            puertaEntrada.Bloquear(false);
-            puertaEntrada.Abrir();
-        }
+        if (puertaEntrada != null) puertaEntrada.Sellar();
+        if (limitesSala != null && limitesSala.TryGetComponent(out SpawnerSala sala)) sala.SellarPuertas();
 
         StartCoroutine(Destruccion());
         return -1;
@@ -289,6 +357,7 @@ public class JefeSpiderTank : MonoBehaviour, IRespuestaMuerteEnemigo
     {
         for (int i = 0; i < 4; i++)
         {
+            MostrarExplosion(false);
             AudioManager.Reproducir(SonidoJuego.ExplosionJefe, transform.position, 0.7f);
             yield return new WaitForSeconds(0.2f);
         }
@@ -305,6 +374,7 @@ public class JefeSpiderTank : MonoBehaviour, IRespuestaMuerteEnemigo
         foreach (var r in GetComponentsInChildren<Renderer>())
             r.enabled = false;
         AudioManager.Reproducir(SonidoJuego.ExplosionJefe, transform.position);
+        MostrarExplosion(true);
         yield return new WaitForSeconds(0.5f);
         Vector3 p = transform.position;
         if (Physics.Raycast(p + Vector3.up * 4, Vector3.down, out RaycastHit suelo, 20, CapasJuego.Escenario, QueryTriggerInteraction.Ignore))
@@ -313,5 +383,75 @@ public class JefeSpiderTank : MonoBehaviour, IRespuestaMuerteEnemigo
         if (prefab != null)
             Instantiate(prefab, p + Vector3.up * 0.65f, Quaternion.identity);
         enabled = false;
+    }
+
+    private WaitForSeconds PausaAtaque(float segundos) => new WaitForSeconds(segundos / Mathf.Max(.5f, ritmoAtaques));
+
+    public int ConvocarRefuerzos()
+    {
+        if (!Activo || Derrotado || Incapacitado || prefabsRefuerzos == null || prefabsRefuerzos.Length == 0) return 0;
+        int cantidad = Mathf.Min(refuerzosPorOleada, maximoRefuerzosVivos - RefuerzosVivos), creados = 0;
+        var actores = FindObjectsByType<MovimientoRobot>(FindObjectsSortMode.None);
+        for (int i = 0; i < cantidad; i++)
+        {
+            var prefab = prefabsRefuerzos[Random.Range(0, prefabsRefuerzos.Length)];
+            if (prefab == null || prefab.GetComponent<VidaEnemigo>() == null || !BuscarSueloRefuerzo(prefab, actores, out Vector3 p)) continue;
+            var go = Instantiate(prefab, p + Vector3.up * 2f, Quaternion.identity);
+            var col = go.GetComponent<Collider>();
+            Physics.SyncTransforms();
+            if (col != null) go.transform.position += Vector3.up * (p.y + .03f - col.bounds.min.y);
+            if (go.TryGetComponent(out Rigidbody rb)) rb.position = go.transform.position;
+            if (go.TryGetComponent(out SoltarEnergia energia)) energia.PermitirSoltar = false;
+            refuerzos.Add(go.GetComponent<VidaEnemigo>()); creados++;
+        }
+        return creados;
+    }
+    private bool BuscarSueloRefuerzo(GameObject prefab, MovimientoRobot[] actores, out Vector3 punto)
+    {
+        punto = default;
+        Vector3 extension = Vector3.one;
+        if (prefab.TryGetComponent(out BoxCollider caja)) extension = Vector3.Scale(caja.size, prefab.transform.localScale) * .5f;
+        extension = Vector3.Max(extension, Vector3.one * .4f);
+        for (int i = 0; i < 20; i++)
+        {
+            Vector3 candidato;
+            if (limitesSala != null)
+            {
+                Vector3 mitad = limitesSala.size * .5f, margen = extension + Vector3.one;
+                float x = Mathf.Max(0, mitad.x - margen.x), z = Mathf.Max(0, mitad.z - margen.z);
+                candidato = limitesSala.transform.TransformPoint(limitesSala.center + new Vector3(Random.Range(-x, x), 0, Random.Range(-z, z)));
+            }
+            else candidato = new Vector3(Random.Range(limiteX.x + 2, limiteX.y - 2), alturaSuelo, Random.Range(limiteZ.x + 2, limiteZ.y - 2));
+            candidato.y = alturaSuelo + 5;
+            if (!Physics.Raycast(candidato, Vector3.down, out var suelo, 8, CapasJuego.Escenario, QueryTriggerInteraction.Ignore) || suelo.normal.y < .7f || Mathf.Abs(suelo.point.y - alturaSuelo) > .6f) continue;
+            candidato = suelo.point;
+            bool cerca = false;
+            foreach (var actor in actores) if (Vector3.ProjectOnPlane(actor.transform.position - candidato, Vector3.up).sqrMagnitude < distanciaSeguraRefuerzos * distanciaSeguraRefuerzos) { cerca = true; break; }
+            if (cerca || Physics.CheckBox(candidato + Vector3.up * (extension.y + .04f), extension * .95f, Quaternion.identity, CapasJuego.Escenario | (1 << 6), QueryTriggerInteraction.Ignore)) continue;
+            punto = candidato; return true;
+        }
+        return false;
+    }
+    private void LimpiarRefuerzos()
+    {
+        foreach (var enemigo in refuerzos) if (enemigo != null) { enemigo.gameObject.SetActive(false); Destroy(enemigo.gameObject); }
+        refuerzos.Clear();
+    }
+    private void MostrarExplosion(bool final)
+    {
+        if (prefabExplosion == null) return;
+        Vector3 centro = centroDestruccion;
+        Vector3 p = final ? centro : centro + Random.insideUnitSphere * 2f;
+        var efecto = Instantiate(prefabExplosion, p, Quaternion.identity);
+        efecto.transform.localScale *= final ? 1.7f : 1f;
+        Destroy(efecto, 3f);
+    }
+    private void OnDisable() {LimpiarRefuerzos();if(jaula!=null)jaula.Liberar();}
+    public void InterrumpirPorImpacto()
+    {
+        if(Derrotado)return;StopAllCoroutines();rutinaActiva=false;embistiendo=preparandoCarga=puedeCaminar=preparandoCaptura=false;
+        foreach(var b in balas)if(b!=null)Destroy(b);balas.Clear();
+        foreach(var m in FindObjectsByType<MisilAreaJefe>(FindObjectsSortMode.None))Destroy(m.gameObject);
+        proximaOleada=Mathf.Max(proximaOleada,Time.time+4);reintentarCaptura=Time.time+2;
     }
 }

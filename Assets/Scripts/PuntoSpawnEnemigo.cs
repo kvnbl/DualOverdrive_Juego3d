@@ -7,6 +7,7 @@ public class PuntoSpawnEnemigo : MonoBehaviour
     [SerializeField] private bool ajustarAlSuelo = true;
     [SerializeField] private LayerMask capasSuelo = CapasJuego.Escenario;
     [SerializeField, Min(0.5f)] private float distanciaBusquedaSuelo = 5f;
+    [SerializeField,Min(0)] private float dispersion;
 
     public int Cantidad => cantidad;
     public bool Configurado => prefabEnemigo != null && prefabEnemigo.GetComponentInChildren<VidaEnemigo>() != null && cantidad > 0;
@@ -15,17 +16,23 @@ public class PuntoSpawnEnemigo : MonoBehaviour
     {
         if (!Configurado) return null;
         Vector3 posicion = transform.position;
+        if(dispersion>0&&cantidad>1)
+        {
+            for(int intento=0;intento<10;intento++){Vector2 variacion=Random.insideUnitCircle*dispersion;var candidato=posicion+new Vector3(variacion.x,0,variacion.y);if(Physics.Raycast(candidato+Vector3.up,Vector3.down,out var piso,distanciaBusquedaSuelo+1,capasSuelo,QueryTriggerInteraction.Ignore)&&!Physics.CheckBox(piso.point+Vector3.up*1.1f,Vector3.one*.65f,Quaternion.identity,CapasJuego.Escenario|(1<<6),QueryTriggerInteraction.Ignore)){posicion=piso.point;break;}}
+        }
         if (ajustarAlSuelo && Physics.Raycast(posicion + Vector3.up * 0.25f, Vector3.down,
             out RaycastHit suelo, distanciaBusquedaSuelo, capasSuelo, QueryTriggerInteraction.Ignore))
             posicion = suelo.point;
 
-        var enemigo = Instantiate(prefabEnemigo, posicion + Vector3.up, transform.rotation);
+        bool volador = prefabEnemigo.GetComponent<EnemigoVolador>() != null;
+        float vuelo = volador ? prefabEnemigo.GetComponent<EnemigoVolador>().AlturaVuelo : 1f;
+        var enemigo = Instantiate(prefabEnemigo, posicion + Vector3.up * vuelo, transform.rotation);
         Physics.SyncTransforms();
         float pie = float.PositiveInfinity;
         foreach (var colisionador in enemigo.GetComponentsInChildren<Collider>())
             if (colisionador.enabled && !colisionador.isTrigger)
                 pie = Mathf.Min(pie, colisionador.bounds.min.y);
-        if (!float.IsPositiveInfinity(pie))
+        if (!volador && !float.IsPositiveInfinity(pie))
             enemigo.transform.position += Vector3.up * (posicion.y + 0.02f - pie);
         if (enemigo.TryGetComponent(out Rigidbody cuerpo)) cuerpo.position = enemigo.transform.position;
         return enemigo.GetComponentInChildren<VidaEnemigo>();

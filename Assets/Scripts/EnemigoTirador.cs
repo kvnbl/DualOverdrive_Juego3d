@@ -109,6 +109,7 @@ public class EnemigoTirador : MonoBehaviour, IRespuestaMuerteEnemigo
 
     private void FixedUpdate()
     {
+        if(EstadoImpactoEnemigo.ImpideActuar(this)){EstadoImpactoEnemigo.FrenarSiLibre(this);return;}
         if (muerto || !vida.EstaVivo())
             return;
         if (Time.time < finEmpuje)
@@ -265,6 +266,13 @@ public class EnemigoTirador : MonoBehaviour, IRespuestaMuerteEnemigo
         bool animacion = Animar("Muerte");
         enabled = false;
         return animacion ? duracionMuerte : 0;
+    }
+
+    public void RecibirLanzamiento(Vector3 rumbo,float horizontal,float vertical)
+    {
+        if(muerto)return;
+        estado=Estado.Recargando;tiempo=.4f;finEmpuje=Time.time+Mathf.Max(.75f,vertical/Mathf.Max(1,Mathf.Abs(Physics.gravity.y))*2);
+        Locomocion(false);cuerpo.linearVelocity=Vector3.ProjectOnPlane(rumbo,Vector3.up).normalized*horizontal+Vector3.up*vertical;Animar("Idle");
     }
 
     private bool Animar(string nombre)

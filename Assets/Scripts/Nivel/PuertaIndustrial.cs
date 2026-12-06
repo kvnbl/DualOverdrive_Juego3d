@@ -23,14 +23,26 @@ public class PuertaIndustrial : MonoBehaviour
     private MaterialPropertyBlock bloque;
     private bool colorInicial, colorBloqueada;
     public bool Bloqueada => bloqueada;
+    public bool Sellada { get; private set; }
+    public void Sellar()
+    {
+        Sellada = true;
+        Bloquear(true);
+    }
+    public void DesbloquearYAbrir()
+    {
+        Bloquear(false);
+        Abrir();
+    }
     public void Abrir()
     {
-        if (!bloqueada)
+        if (!bloqueada && !Sellada)
             abierta = true;
     }
 
     public void Bloquear(bool valor)
     {
+        if (Sellada && !valor) return;
         bloqueada = valor;
         if (valor)
             abierta = false;

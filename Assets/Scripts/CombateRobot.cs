@@ -30,8 +30,17 @@ public class CombateRobot : MonoBehaviour
     private float ventanaCombo = 0.5f;
     [SerializeField, Range(0f, 1f)]
     private float[] momentosImpactoCombo = {0.35f, 0.4f, 0.4f};
+    [Header("Paso hacia el frente al atacar")]
+    [SerializeField] private float[] distanciasPasoCombo = { .45f, .55f, .8f };
+    [SerializeField, Min(.05f)] private float duracionPasoCombo = .14f;
     [SerializeField]
     private AnimationClip[] animacionesCombo = new AnimationClip[3];
+    [Header("Uppercut con clic derecho (punos)")]
+    [SerializeField] private AnimationClip animacionUppercut;
+    [SerializeField, Min(.1f)] private float alturaUppercut=1.1f;
+    [SerializeField, Min(.5f)] private float radioUppercut=2.5f;
+    [SerializeField, Min(1)] private float empujeUppercut=15;
+    [SerializeField, Min(1)] private float elevacionUppercut=9;
     public Animator Animador => animador;
     private SableRobot sable;
     private Transform raizEsqueleto, pelvis;
@@ -51,6 +60,15 @@ public class CombateRobot : MonoBehaviour
     private float duracionActual;
     private float momentoImpactoActual;
     private float finUltimoAtaque = -10f;
+    private bool asistiendo,esCargado;
+    private bool saltoUppercutPendiente;
+    private bool esLanzamiento,lanzamientoSolicitado;private VidaEnemigo objetivoAereo;private int golpesAereos;
+    [SerializeField,Min(1)] int danioCargadoPunos=9,danioCargadoEspada=12,danioLanzamiento=5;
+    public VidaEnemigo ObjetivoAereo=>objetivoAereo!=null&&objetivoAereo.EstaVivo()&&objetivoAereo.Impacto.EnAire?objetivoAereo:null;
+    private Vector3 direccionAsistencia;
+    private float fuerzaCarga;
+    public bool Atacando=>ataqueActivo;
+    public bool EnAsistencia=>asistiendo;
     private Vector3 direccionAtaque;
     private AnimatorOverrideController controladorAtaques;
     private RuntimeAnimatorController controladorOriginal;
@@ -101,7 +119,9 @@ public class CombateRobot : MonoBehaviour
 
     private void Update()
     {
-        if (!movimiento.EstaControlado() || movimiento.EnImpulso)
+        bool pulsacion=CombateCooperativo.Activa!=null?CombateCooperativo.Activa.ConsumirAtaqueRobot():accionAtacar.WasPressedThisFrame();
+        if(objetivoAereo!=null&&(!objetivoAereo.EstaVivo()||!objetivoAereo.Impacto.EnAire)){objetivoAereo=null;movimiento.TerminarComboAereo();}
+        if (MenuJuego.BloqueaEntrada || (!movimiento.EstaControlado()&&!asistiendo) || movimiento.EnImpulso || movimiento.Inmovilizado || (CombateCooperativo.Activa!=null&&CombateCooperativo.Activa.BloqueaNormal(movimiento)))
         {
             CancelarAtaque();
             return;
@@ -113,7 +133,8 @@ public class CombateRobot : MonoBehaviour
             // Los clips sin evento usan el instante de impacto configurado.
             if (golpePendiente && tiempoTranscurrido >= duracionActual * momentoImpactoActual)
                 AplicarGolpe();
-            if (pasoCombo < 2 && tiempoTranscurrido >= duracionActual * (corteConSable ? 0.15f : 0.5f) && accionAtacar.WasPressedThisFrame())
+            if(lanzamientoSolicitado&&tiempoTranscurrido>=duracionActual*.65f){lanzamientoSolicitado=false;IniciarLanzamiento();return;}
+            if (!asistiendo&&!esCargado&&pasoCombo < 2 && pulsacion)
                 comboSolicitado = true;
             // Al recoger el brazo ya se puede girar y recuperar el movimiento libre.
             if (tiempoTranscurrido >= duracionActual * 0.82f)
@@ -124,6 +145,7 @@ public class CombateRobot : MonoBehaviour
             movimiento.LiberarDireccion();
             golpePendiente = false;
             finUltimoAtaque = Time.time;
+            if(asistiendo){asistiendo=false;return;}
             if (comboSolicitado)
             {
                 IniciarAtaque(pasoCombo + 1);
@@ -131,7 +153,7 @@ public class CombateRobot : MonoBehaviour
             }
         }
 
-        if (accionAtacar.WasPressedThisFrame())
+        if (pulsacion)
         {
             int siguiente = Time.time - finUltimoAtaque <= ventanaCombo ? (pasoCombo + 1) % 3 : 0;
             IniciarAtaque(siguiente);
@@ -140,6 +162,7 @@ public class CombateRobot : MonoBehaviour
 
     private void IniciarAtaque(int paso)
     {
+        esCargado=esLanzamiento=false;
         pasoCombo = paso;
         tiempoTranscurrido = 0f;
         corteConSable = sable != null && sable.Equipado;
@@ -155,8 +178,11 @@ public class CombateRobot : MonoBehaviour
             sable.IniciarCorte(paso, duracionActual);
         golpePendiente = true;
         comboSolicitado = false;
-        direccionAtaque = movimiento.ObtenerDireccionDeseada();
+        direccionAtaque = asistiendo?direccionAsistencia:movimiento.ObtenerDireccionDeseada();
+        if(objetivoAereo!=null&&objetivoAereo.EstaVivo()&&objetivoAereo.Impacto.EnAire&&Vector3.Distance(transform.position,objetivoAereo.GetComponent<Collider>().ClosestPoint(transform.position))<4){Vector3 hacia=Vector3.ProjectOnPlane(objetivoAereo.GetComponent<Collider>().bounds.center-transform.position,Vector3.up);if(hacia.sqrMagnitude>.001f)direccionAtaque=hacia.normalized;}
         movimiento.FijarDireccion(direccionAtaque);
+        float distanciaPaso = distanciasPasoCombo != null && paso < distanciasPasoCombo.Length ? Mathf.Max(0f, distanciasPasoCombo[paso]) : 0f;
+        movimiento.IniciarPasoAtaque(direccionAtaque, distanciaPaso, duracionPasoCombo);
         enemigosGolpeados.Clear();
         AnimationClip clip = animacionesCombo != null && paso >= 0 && paso < animacionesCombo.Length ? animacionesCombo[paso] : null;
         if (corteConSable && sable.Animacion(paso) != null)
@@ -181,6 +207,38 @@ public class CombateRobot : MonoBehaviour
             animador.CrossFadeInFixedTime("Base Layer.BasicAttack", 0.03f, 0, 0f);
         }
     }
+    public bool IniciarAsistencia(Vector3 dir)
+    {
+        if(ataqueActivo||movimiento.Inmovilizado||!gameObject.activeInHierarchy)return false;
+        asistiendo=true;direccionAsistencia=dir;IniciarAtaque(2);return true;
+    }
+    public bool IniciarCargado(float fuerza)
+    {
+        if(!movimiento.EstaControlado()||movimiento.Inmovilizado||movimiento.EnImpulso)return false;
+        CancelarAtaque();IniciarAtaque(2);esCargado=true;fuerzaCarga=Mathf.Clamp01(fuerza);duracionActual=corteConSable?.95f:.82f;momentoImpactoActual=corteConSable?.4f:.3f;
+        return true;
+    }
+    public bool SolicitarLanzamiento()
+    {
+        if(!movimiento.EstaControlado()||movimiento.Inmovilizado||movimiento.EnImpulso)return false;
+        if(objetivoAereo!=null&&objetivoAereo.Impacto.EnAire&&!movimiento.EnSuelo){objetivoAereo.Impacto.Lanzar(movimiento.ObtenerDireccion(),18,-3);objetivoAereo=null;movimiento.TerminarComboAereo();return true;}
+        if(!movimiento.EnSuelo)return false;
+        if(ataqueActivo&&!esCargado){lanzamientoSolicitado=true;return true;}return IniciarLanzamiento();
+    }
+    public bool IniciarLanzamiento()
+    {
+        if(!movimiento.EnSuelo||movimiento.Inmovilizado||movimiento.EnImpulso)return false;
+        CancelarAtaque();IniciarAtaque(2);esCargado=esLanzamiento=true;duracionActual=.82f;momentoImpactoActual=.3f;
+        if(animacionUppercut!=null&&controladorAtaques!=null)
+        {
+            controladorAtaques[clipOriginal.name]=animacionUppercut;
+            animador.SetFloat("VelocidadAtaque",animacionUppercut.length/duracionActual);
+            animador.SetBool("EspejarAtaque",false);
+            animador.CrossFadeInFixedTime("Base Layer.BasicAttack",.025f,0,0);
+        }
+        return true;
+    }
+    public void Interrumpir()=>CancelarAtaque();
 
     private void LateUpdate()
     {
@@ -202,13 +260,36 @@ public class CombateRobot : MonoBehaviour
 
     public void AplicarGolpe()
     {
-        if (!golpePendiente || !ataqueActivo || !movimiento.EstaControlado())
+        if (!golpePendiente || !ataqueActivo || (!movimiento.EstaControlado()&&!asistiendo))
             return;
         golpePendiente = false;
+        if(esLanzamiento)
+        {
+            var golpeados=new HashSet<VidaEnemigo>();VidaEnemigo cercano=null;float distancia=float.MaxValue;
+            Vector3 centro=transform.position+direccionAtaque*1.25f;
+            foreach(var c in Physics.OverlapSphere(centro,radioUppercut,capaEnemigos,QueryTriggerInteraction.Ignore))
+            {
+                var v=c.GetComponentInParent<VidaEnemigo>();if(v==null||!golpeados.Add(v)||Physics.Linecast(transform.position,c.bounds.center,capasObstaculos,QueryTriggerInteraction.Ignore))continue;
+                if(DanioCombate.Golpear(v,danioLanzamiento,direccionAtaque,false,false)&&v.EstaVivo()&&v.Impacto.Elevar(direccionAtaque,alturaUppercut))
+                {float d=(v.transform.position-transform.position).sqrMagnitude;if(d<distancia){cercano=v;distancia=d;}}
+            }
+            if(cercano!=null){objetivoAereo=cercano;golpesAereos=0;movimiento.IniciarElevacionCombate(cercano.transform,cercano.Impacto.AlturaElevacion);}
+            AudioManager.Reproducir(SonidoJuego.Uppercut,transform.position);return;
+        }
+        if(esCargado)
+        {
+            if(corteConSable)sable.MostrarCargado(direccionAtaque);
+            else AudioManager.Reproducir(SonidoJuego.Punetazo,transform.position);
+            Vector3 origen=transform.position+Vector3.up*.25f+(corteConSable?Vector3.zero:direccionAtaque*1.2f);
+            DanioCombate.Area(origen,corteConSable?sable.RadioCorteCargado:radioUppercut,Mathf.RoundToInt(Mathf.Lerp(.5f,1,fuerzaCarga)*(corteConSable?danioCargadoEspada:danioCargadoPunos)),direccionAtaque,corteConSable,corteConSable?0:empujeUppercut*Mathf.Lerp(.55f,1,fuerzaCarga),corteConSable?0:elevacionUppercut*Mathf.Lerp(.65f,1,fuerzaCarga));return;
+        }
         if (corteConSable && sable != null)
             sable.MostrarSlash(pasoCombo, direccionAtaque);
-        Vector3 centro = transform.position + direccionAtaque * alcanceActual;
-        foreach (Collider alcanzado in Physics.OverlapSphere(centro, radioActual, capaEnemigos, QueryTriggerInteraction.Ignore))
+        else AudioManager.Reproducir(SonidoJuego.Punetazo,transform.position);
+        Vector3 centroGolpe = transform.position + direccionAtaque * alcanceActual;
+        bool aereo=objetivoAereo!=null&&objetivoAereo.EstaVivo()&&objetivoAereo.Impacto.EnAire&&!movimiento.EnSuelo;
+        if(aereo){var c=objetivoAereo.GetComponent<Collider>();var punto=c.ClosestPoint(transform.position);if(Vector3.Distance(transform.position,punto)<3.2f)centroGolpe=Vector3.MoveTowards(punto,c.bounds.center,.15f);}
+        foreach (Collider alcanzado in Physics.OverlapSphere(centroGolpe, radioActual, capaEnemigos, QueryTriggerInteraction.Ignore))
         {
             VidaEnemigo enemigo = alcanzado.GetComponentInParent<VidaEnemigo>();
             if (enemigo == null || enemigosGolpeados.Contains(enemigo))
@@ -216,21 +297,24 @@ public class CombateRobot : MonoBehaviour
             if (Physics.Linecast(transform.position, alcanzado.ClosestPoint(transform.position), capasObstaculos, QueryTriggerInteraction.Ignore))
                 continue;
             enemigosGolpeados.Add(enemigo);
-            if (corteConSable)
-                enemigo.RecibirDanioPorCorte(danioActual, direccionAtaque, pasoCombo == 2 ? Vector3.Cross(Vector3.up, direccionAtaque) : Vector3.up);
-            else
-                enemigo.RecibirDanio(danioActual);
-            if (enemigo.TryGetComponent(out EnemigoEmbestida comportamiento))
-                comportamiento.RecibirEmpuje(direccionAtaque);
-            else if (enemigo.TryGetComponent(out EnemigoTirador tirador))
-                tirador.RecibirEmpuje(direccionAtaque);
-            else if (enemigo.TryGetComponent(out Rigidbody cuerpo))
-                cuerpo.AddForce(direccionAtaque * 3f, ForceMode.VelocityChange);
+            if(DanioCombate.Golpear(enemigo,danioActual,direccionAtaque,corteConSable)&&enemigo.EstaVivo())
+            {
+                if(aereo&&enemigo==objetivoAereo)
+                {
+                    golpesAereos++;var r=enemigo.GetComponent<ResistenciaJefe>();int maximo=r!=null?12:8;
+                    if(golpesAereos>=maximo||(r!=null&&r.GolpesRestantes<=0)){enemigo.Impacto.Lanzar(direccionAtaque,18,1);objetivoAereo=null;movimiento.TerminarComboAereo();}
+                    else movimiento.SostenerCombo(enemigo.transform);
+                }
+                else if(pasoCombo==2&&!asistiendo)enemigo.Impacto.Lanzar(direccionAtaque,16,3);
+            }
         }
+        if(pasoCombo==1&&enemigosGolpeados.Count>0&&!asistiendo)CombateCooperativo.Activa?.VentanaCombo();
     }
 
     private void CancelarAtaque()
     {
+        asistiendo=esCargado=esLanzamiento=saltoUppercutPendiente=lanzamientoSolicitado=false;
+        if (movimiento != null) movimiento.CancelarPasoAtaque();
         if (sable != null)
             sable.TerminarCorte();
         if (ataqueActivo && animador != null)

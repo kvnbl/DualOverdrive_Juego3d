@@ -6,6 +6,13 @@ public class SableRobot : MonoBehaviour
 {
     [SerializeField]
     private bool equipado;
+    [SerializeField] private bool adquirido;
+    [SerializeField] private Transform puntoEspalda;
+    [SerializeField] private Vector3 ajusteEspalda=Vector3.zero;
+    [SerializeField] private GameObject slashCircular;
+    [SerializeField, Min(.1f)] private float escalaSlashCargado=1.6f;
+    [SerializeField, Min(.5f)] private float radioCorteCargado=5.5f;
+    public float RadioCorteCargado=>radioCorteCargado;
     [SerializeField]
     private GameObject prefabVisual;
     [SerializeField]
@@ -51,6 +58,7 @@ public class SableRobot : MonoBehaviour
     private Color ultimoColor;
     private bool ultimaPersonalizacion;
     public bool Equipado => equipado;
+    public bool Poseido=>adquirido||equipado;
     public float Alcance => alcance;
     public float Radio => radio;
     public int Danio(int indice) => danioBase + (indice == 2 ? 1 : 0);
@@ -60,11 +68,13 @@ public class SableRobot : MonoBehaviour
     private void Awake()
     {
         movimiento = GetComponent<MovimientoRobot>();
+        adquirido|=equipado;
         var combate = GetComponent<CombateRobot>();
         Transform modelo = combate != null && combate.Animador != null ? combate.Animador.transform : transform;
         Transform brazo = null;
         foreach (var hueso in modelo.GetComponentsInChildren<Transform>(true))
         {
+            if(hueso.name=="DEF_Spine2"||hueso.name=="Chest")puntoEspalda=hueso;
             if (hueso.name == "handslot.r" && puntoAgarre == null)
                 puntoAgarre = hueso;
             if (hueso.name == "DEF_Arm1.R")
@@ -81,7 +91,7 @@ public class SableRobot : MonoBehaviour
         {
             visual = Instantiate(prefabVisual, transform).transform;
             visual.name = "SableEquipado";
-            visual.gameObject.SetActive(equipado);
+            visual.gameObject.SetActive(Poseido);
             ActualizarColorModelo();
         }
 
@@ -98,10 +108,15 @@ public class SableRobot : MonoBehaviour
         if (equipado)
             return false;
         equipado = true;
+        adquirido=true;
         if (visual != null)
             visual.gameObject.SetActive(true);
         ActualizarColorModelo();
         return true;
+    }
+    public bool AlternarArma()
+    {
+        if(!Poseido||cortando)return false;equipado=!equipado;if(visual!=null)visual.gameObject.SetActive(true);return true;
     }
 
     public void IniciarCorte(int indice, float segundos)
@@ -139,7 +154,7 @@ public class SableRobot : MonoBehaviour
         if (puntoSlash != null)
             posicion = puntoSlash.position;
         else if (TryGetComponent(out Collider cuerpo))
-            posicion.y = cuerpo.bounds.min.y + 0.02f;
+            posicion.y = cuerpo.bounds.center.y;
 
         Quaternion giro = Quaternion.LookRotation(direccion) * prefab.transform.localRotation;
         var efecto = Instantiate(prefab, posicion, giro);
@@ -155,7 +170,19 @@ public class SableRobot : MonoBehaviour
             if (sistema.gameObject.activeInHierarchy)
                 sistema.Play(false);
         }
-        Destroy(efecto, vida + 0.1f);
+        Destroy(efecto, Mathf.Min(vida, 2f));
+    }
+    public void MostrarCargado(Vector3 dir)
+    {
+        if(!equipado)return;
+        if(slashCircular!=null)
+        {
+            var efecto=Instantiate(slashCircular,transform.position,Quaternion.LookRotation(dir)*slashCircular.transform.localRotation);
+            efecto.transform.localScale*=escalaSlashCargado;
+            foreach(var c in efecto.GetComponentsInChildren<Collider>(true))c.enabled=false;
+            efecto.AddComponent<EstelaCorte>().Configurar(1.6f,false);
+        }
+        var aro=new GameObject("Slash360");aro.transform.position=transform.position;aro.AddComponent<EstelaCorte>().Configurar(2f,true,radioCorteCargado);
     }
 
     private void Update()
@@ -164,14 +191,19 @@ public class SableRobot : MonoBehaviour
         if (!cortando)
             return;
         tiempo = Time.time - inicioCorte;
-        if (tiempo >= duracion || !movimiento.EstaControlado())
+        if (tiempo >= duracion || (!movimiento.EstaControlado()&&!(GetComponent<CombateRobot>()?.EnAsistencia??false)))
             TerminarCorte();
     }
 
     private void LateUpdate()
     {
-        if (visual == null || !equipado)
+        if (visual == null || !Poseido)
             return;
+        if(!equipado)
+        {
+            Vector3 direccionEspalda=movimiento.ObtenerDireccion();visual.position=(puntoEspalda!=null?puntoEspalda.position:transform.position+Vector3.up*.5f)+Vector3.up*.25f-direccionEspalda*.28f;
+            visual.rotation=Quaternion.LookRotation(direccionEspalda)*Quaternion.LookRotation(new Vector3(.45f,-.9f,-.05f),Vector3.back)*Quaternion.Euler(ajusteEspalda);return;
+        }
         visual.position = puntoAgarre != null ? puntoAgarre.position : antebrazo != null ? antebrazo.TransformPoint(Vector3.up * agarre) : transform.position + Vector3.up * 0.3f;
         Quaternion frente = Quaternion.LookRotation(movimiento.ObtenerDireccion());
         float t = cortando ? Mathf.Clamp01(tiempo / Mathf.Max(0.01f, duracion)) : 0f;

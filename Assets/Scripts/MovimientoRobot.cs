@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
 [RequireComponent(typeof(Rigidbody))]
 public class MovimientoRobot : MonoBehaviour
@@ -9,19 +10,25 @@ public class MovimientoRobot : MonoBehaviour
     private float velocidad = 6f;
     [SerializeField]
     private bool controlado;
-    [SerializeField]
-    private float velocidadSalto = 6f;
-    [Header("Gravedad del salto")]
-    [SerializeField, Range(1f, 5f)]
-    private float gravedadSubida = 1.8f;
-    [SerializeField, Range(1f, 5f)]
-    private float gravedadCaida = 2.6f;
+    [Header("Salto del Robot")]
+    [SerializeField, Min(0.1f)]
+    private float alturaSalto = 2.4f;
+    [SerializeField, Range(0.12f, 0.7f)]
+    private float tiempoSubida = 0.28f;
+    [SerializeField, Min(9.81f)]
+    private float aceleracionCaida = 90f;
+    [SerializeField, Min(10f)]
+    private float velocidadMaximaCaida = 45f;
     [SerializeField]
     private LayerMask capaSuelo;
     [SerializeField]
     private float distanciaSuelo = 1.05f;
     [SerializeField, Range(0.02f, 0.15f)]
     private float toleranciaSuelo = 0.08f;
+    [SerializeField, Range(0f, .2f), Tooltip("Permite saltar un instante despues de salir de un borde.")]
+    private float margenSalto = .1f;
+    [SerializeField, Range(0f, .25f), Tooltip("Conserva una pulsacion hecha justo antes de aterrizar.")]
+    private float bufferSalto = .14f;
     [SerializeField]
     private PhysicsMaterial materialMovimiento;
     [SerializeField]
@@ -44,7 +51,7 @@ public class MovimientoRobot : MonoBehaviour
     [SerializeField]
     private Transform modeloVisual;
     [Header("Movimiento durante golpes")]
-    [SerializeField, Range(0f, 1f)]
+    [SerializeField, Range(0f, 1f), Tooltip("Control manual durante el golpe. El paso automatico se configura en CombateRobot.")]
     private float avanceDuranteAtaque = 0.3f;
     [SerializeField, Range(0f, 1f)]
     private float controlAereoDuranteAtaque = 0.8f;
@@ -59,10 +66,25 @@ public class MovimientoRobot : MonoBehaviour
     private float velocidadAscenso = 3.5f;
     [SerializeField]
     private float velocidadDescenso = 2f;
+    [SerializeField, Min(5f), Tooltip("Radio maximo del dron controlado alrededor del robot, incluyendo altura.")]
+    private float distanciaMaximaAlRobot = 30f;
+    public float DistanciaMaximaAlRobot => distanciaMaximaAlRobot;
+    public float DistanciaAlRobot => companero != null ? Vector3.Distance(transform.position, companero.position) : 0f;
+    public bool LimiteDronActivo => puedeVolar && companero!=null && companero.gameObject.activeInHierarchy && (!companero.TryGetComponent<VidaRobot>(out var v)||v.EstaVivo());
+    public bool Inmovilizado { get; private set; }
     private Transform companero;
     private Transform camaraMovimiento;
     private float tiempoDash;
     private Rigidbody rb;
+    private PhysicsScene fisica;
+    private PlataformaMovil plataformaApoyo;
+    private Vector3 velocidadApoyo, ultimaVelocidadApoyo;
+    private float ultimoApoyo = -100f, saltoHasta = -100f;
+    private float tiempoPasoAtaque, velocidadPasoAtaque;
+    private Vector3 direccionPasoAtaque;
+    private Collider contactoApoyo;
+    private Vector3 puntoContactoLocal;
+    private float instanteApoyoFisico = -10f;
     private InputAction accionMover;
     private InputAction accionSaltar;
     private InputAction accionDash;
@@ -82,7 +104,13 @@ public class MovimientoRobot : MonoBehaviour
     private Collider colisionCuerpo;
     private readonly List<Vector3> normalesLaterales = new List<Vector3>();
     private float instanteContactos = -10f;
+    [Header("Giro visual")]
+    [SerializeField,Range(.03f,.3f)] private float tiempoGiro=.12f;
+    private float anguloVisual,velocidadGiro;
+    private Transform objetivoAereo;private float gravedadCombateHasta,sostenerHasta;
+    public bool EnComboAereo=>objetivoAereo!=null&&Time.time<gravedadCombateHasta&&!EnSuelo;
     public bool EnSuelo { get; private set; }
+    public Transform ModeloVisual=>modeloVisual;
 
     public bool EnImpulso => tiempoDash > 0f;
     public float EnergiaVuelo => energiaVuelo / Mathf.Max(0.1f, duracionVuelo);
@@ -91,7 +119,9 @@ public class MovimientoRobot : MonoBehaviour
     public event System.Action DashIniciado;
     private void Awake()
     {
+        anguloVisual=modeloVisual!=null?modeloVisual.eulerAngles.y:transform.eulerAngles.y;
         rb = GetComponent<Rigidbody>();
+        fisica = gameObject.scene.GetPhysicsScene();
         foreach (var c in GetComponents<Collider>())
             if (!c.isTrigger)
             {
@@ -122,9 +152,10 @@ public class MovimientoRobot : MonoBehaviour
 
     private void Update()
     {
+        if(MenuJuego.BloqueaEntrada){entrada=Vector2.zero;saltoSolicitado=dashSolicitado=false;return;}
         entrada = controlado ? Vector2.ClampMagnitude(accionMover.ReadValue<Vector2>(), 1f) : Vector2.zero;
         if (controlado && accionSaltar.WasPressedThisFrame())
-            saltoSolicitado = true;
+            SolicitarSalto();
         if (controlado && accionDash.WasPressedThisFrame())
             dashSolicitado = true;
         if (animador != null)
@@ -141,27 +172,26 @@ public class MovimientoRobot : MonoBehaviour
     // general del modelo al finalizar cada fotograma.
     private void LateUpdate()
     {
-        if (modeloVisual != null)
-            modeloVisual.rotation = Quaternion.LookRotation(ultimaDireccion);
+        if (modeloVisual != null){float meta=Mathf.Atan2(ultimaDireccion.x,ultimaDireccion.z)*Mathf.Rad2Deg;anguloVisual=Mathf.SmoothDampAngle(anguloVisual,meta,ref velocidadGiro,tiempoGiro,Mathf.Infinity,Time.deltaTime);modeloVisual.rotation=Quaternion.Euler(0,anguloVisual,0);}
     }
 
     private void FixedUpdate()
     {
+        if(Inmovilizado) { if(!rb.isKinematic)rb.linearVelocity=new Vector3(0,rb.linearVelocity.y,0);return; }
         // La sonda comienza junto a los pies, usando el collider real del personaje.
+        velocidadApoyo = Vector3.zero;
+        plataformaApoyo = null;
         EnSuelo = Time.time >= ignorarSueloHasta && ComprobarApoyo();
+        if (EnSuelo) { ultimoApoyo = Time.time; ultimaVelocidadApoyo = velocidadApoyo; }
+        if (saltoSolicitado) { saltoHasta = Time.time + bufferSalto; saltoSolicitado = false; }
         if (animador != null)
         {
             animador.SetBool("EnSuelo", EnSuelo);
             if (tieneVelocidadVertical)
                 animador.SetFloat("VelocidadVertical", rb.linearVelocity.y);
         }
-        if (!puedeVolar && !EnSuelo && rb.useGravity && !rb.isKinematic)
-        {
-            float multiplicador = rb.linearVelocity.y > 0f ? gravedadSubida : gravedadCaida;
-            rb.AddForce(Physics.gravity * (multiplicador - 1f), ForceMode.Acceleration);
-        }
         bool ascender = controlado && accionSaltar.IsPressed();
-        if (EnSuelo && puedeVolar && !ascender && rb.linearVelocity.y <= 0.5f)
+        if (EnSuelo && puedeVolar && !ascender && rb.linearVelocity.y - velocidadApoyo.y <= 0.5f)
         {
             energiaVuelo = Mathf.Min(duracionVuelo, energiaVuelo + recargaEnSuelo * Time.fixedDeltaTime);
             // El vuelo agotado solo vuelve despues de aterrizar y recuperar energia.
@@ -178,17 +208,17 @@ public class MovimientoRobot : MonoBehaviour
         Vector3 direccionMovimiento = ObtenerMovimiento();
         if (direccionMovimiento.sqrMagnitude > 0.001f && !EnImpulso && !direccionFijada)
             ultimaDireccion = direccionMovimiento.normalized;
-        if (dashSolicitado && !EnImpulso)
+        if (dashSolicitado && !EnImpulso && (!puedeVolar || GetComponent<CombateDron>()==null))
         {
             IniciarImpulso(ObtenerDireccionDeseada(), distanciaDash > 0f ? distanciaDash / Mathf.Max(0.05f, duracionDash) : velocidadDash, duracionDash);
         }
 
         dashSolicitado = false;
-        // Un corte en suelo permite avanzar un poco; evita patinar de costado mirando a otro lado.
+        // La mirada permanece orientada al golpe; el control lateral sigue disponible.
         if (direccionFijada && !EnImpulso)
-            direccionMovimiento = EnSuelo ? ultimaDireccion * Mathf.Max(0f, Vector3.Dot(direccionMovimiento, ultimaDireccion)) * avanceDuranteAtaque : direccionMovimiento * controlAereoDuranteAtaque;
+            direccionMovimiento *= EnSuelo ? avanceDuranteAtaque : controlAereoDuranteAtaque;
         Vector3 velocidadDeseada = direccionMovimiento * velocidad;
-        velocidadDeseada.y = rb.linearVelocity.y;
+        velocidadDeseada.y = EnSuelo ? velocidadApoyo.y : rb.linearVelocity.y;
         if (puedeVolar && !vueloAgotado && energiaVuelo > 0f && (!EnSuelo || ascender))
         {
             if (EnSuelo && ascender)
@@ -210,11 +240,15 @@ public class MovimientoRobot : MonoBehaviour
             tiempoDash = Mathf.Max(0f, tiempoDash - Time.fixedDeltaTime);
         }
 
-        if (saltoSolicitado && EnSuelo && !puedeVolar)
+        if (saltoHasta >= Time.time && (EnSuelo || Time.time - ultimoApoyo <= margenSalto) && !puedeVolar)
         {
-            // Compensar la gravedad de subida mantiene aproximadamente la altura anterior.
-            velocidadDeseada.y = velocidadSalto * Mathf.Sqrt(gravedadSubida);
+            // Altura y duracion independientes. La correccion de medio paso reduce
+            // la perdida de altura por la integracion discreta de la fisica.
+            float salidaSalto = 2f * alturaSalto / tiempoSubida + GravedadSubida * Time.fixedDeltaTime * 0.5f;
+            velocidadDeseada.y = Mathf.Max(salidaSalto, ultimaVelocidadApoyo.y + salidaSalto * .5f);
             EnSuelo = false;
+            ultimoApoyo = saltoHasta = -100f;
+            CancelarPasoAtaque();
             ignorarSueloHasta = Time.time + 0.16f;
             SaltoIniciado?.Invoke();
             if (animador != null)
@@ -225,8 +259,24 @@ public class MovimientoRobot : MonoBehaviour
         }
 
         saltoSolicitado = false;
+        AplicarPasoAtaque(ref velocidadDeseada);
+        if (EnSuelo)
+        {
+            velocidadDeseada.x += velocidadApoyo.x;
+            velocidadDeseada.z += velocidadApoyo.z;
+        }
+        AplicarGravedadRobot(ref velocidadDeseada);
+        if(EnComboAereo&&Time.time<sostenerHasta&&objetivoAereo.TryGetComponent<EstadoImpactoEnemigo>(out var impactoAereo)&&impactoAereo.Suspendido)
+        {
+            Vector3 meta=objetivoAereo.position-ultimaDireccion*1.3f;
+            if(objetivoAereo.TryGetComponent<Collider>(out var objetivoCollider)){meta=objetivoCollider.ClosestPoint(rb.position)-ultimaDireccion*.9f;meta.y=Mathf.Clamp(rb.position.y,objetivoCollider.bounds.min.y+.4f,objetivoCollider.bounds.max.y-.25f);}
+            Vector3 ajuste=Vector3.ClampMagnitude(Vector3.ProjectOnPlane(meta-rb.position,Vector3.up)*7,6);
+            if(!Physics.SphereCast(rb.position,.4f,ajuste.normalized,out _,ajuste.magnitude*Time.fixedDeltaTime+.1f,capaSuelo,QueryTriggerInteraction.Ignore)){velocidadDeseada.x=ajuste.x;velocidadDeseada.z=ajuste.z;}
+            velocidadDeseada.y=Mathf.Clamp((meta.y-rb.position.y)*7,-3,4)-Physics.gravity.y*Time.fixedDeltaTime;
+        }
         QuitarEmpujeContraPared(ref velocidadDeseada);
         FrenarAntesDelSuelo(ref velocidadDeseada);
+        if (puedeVolar) velocidadDeseada = LimitarDesplazamientoDron(velocidadDeseada, Time.fixedDeltaTime);
         rb.linearVelocity = velocidadDeseada;
         if (animador != null)
         {
@@ -236,17 +286,119 @@ public class MovimientoRobot : MonoBehaviour
         }
     }
 
+    private float GravedadSubida => 2f * Mathf.Max(0.1f, alturaSalto) / Mathf.Pow(Mathf.Max(0.12f, tiempoSubida), 2f);
+
+    private void AplicarGravedadRobot(ref Vector3 velocidadActual)
+    {
+        if (puedeVolar || EnSuelo || !rb.useGravity || rb.isKinematic) return;
+        float aceleracion = Time.time<gravedadCombateHasta?26:velocidadActual.y > 0f ? GravedadSubida : aceleracionCaida;
+        float gravedadFisica = Mathf.Abs(Physics.gravity.y);
+        // Unity aplica su gravedad al simular. Aqui se completa la aceleracion
+        // deseada, sin acumular fuerzas que luego sobrescriba el movimiento.
+        velocidadActual.y -= (aceleracion - gravedadFisica) * Time.fixedDeltaTime;
+        velocidadActual.y = Mathf.Max(-velocidadMaximaCaida + gravedadFisica * Time.fixedDeltaTime, velocidadActual.y);
+    }
+
+    public Vector3 LimitarDesplazamientoDron(Vector3 velocidadDeseada, float paso)
+    {
+        if (!LimiteDronActivo || !controlado || paso <= 0f) return velocidadDeseada;
+        Vector3 separacion = rb.position - companero.position;
+        float radio = Mathf.Max(5f, distanciaMaximaAlRobot);
+        // Limitar la velocidad antes de simular conserva las colisiones, sin teletransportar.
+        if (separacion.magnitude > radio + .05f)
+        {
+            Vector3 normal = separacion.normalized;
+            velocidadDeseada -= normal * Mathf.Max(0f, Vector3.Dot(velocidadDeseada, normal));
+            velocidadDeseada -= normal * Mathf.Min(velocidad, (separacion.magnitude - radio) / paso);
+            return velocidadDeseada;
+        }
+        Vector3 siguiente = separacion + velocidadDeseada * paso;
+        if (siguiente.sqrMagnitude > radio * radio)
+            velocidadDeseada = (siguiente.normalized * radio - separacion) / paso;
+        return velocidadDeseada;
+    }
+
+    public void SolicitarSalto() => saltoSolicitado = true;
+    public bool IniciarElevacionCombate(Transform objetivo,float altura)
+    {
+        if(!controlado||puedeVolar||Inmovilizado||EnImpulso||!EnSuelo||rb.isKinematic)return false;
+        objetivoAereo=objetivo;gravedadCombateHasta=Time.time+3;sostenerHasta=Time.time+3;CancelarPasoAtaque();saltoHasta=ultimoApoyo=-100;saltoSolicitado=false;EnSuelo=false;contactoApoyo=null;ignorarSueloHasta=Time.time+.2f;
+        rb.linearVelocity=Vector3.up*Mathf.Sqrt(52*Mathf.Max(.2f,altura));SaltoIniciado?.Invoke();return true;
+    }
+    public void SostenerCombo(Transform objetivo){if(EnSuelo||puedeVolar)return;objetivoAereo=objetivo;gravedadCombateHasta=Mathf.Max(gravedadCombateHasta,Time.time+1.5f);sostenerHasta=gravedadCombateHasta;}
+    public void TerminarComboAereo(){bool estaba=objetivoAereo!=null;if(estaba&&objetivoAereo.TryGetComponent<EstadoImpactoEnemigo>(out var impacto))impacto.TerminarSuspension();objetivoAereo=null;sostenerHasta=0;gravedadCombateHasta=estaba?Time.time+.35f:0;}
+
+    public bool ImpulsarUppercut(float altura)
+    {
+        if(!controlado||puedeVolar||!EnSuelo||Inmovilizado||EnImpulso||rb.isKinematic)return false;
+        CancelarPasoAtaque();saltoSolicitado=false;saltoHasta=ultimoApoyo=-100;
+        EnSuelo=false;contactoApoyo=null;ignorarSueloHasta=Time.time+.18f;
+        rb.linearVelocity=new Vector3(rb.linearVelocity.x,Mathf.Sqrt(2*GravedadSubida*Mathf.Max(.1f,altura))+GravedadSubida*Time.fixedDeltaTime*.5f,rb.linearVelocity.z);
+        SaltoIniciado?.Invoke();return true;
+    }
+
+    public void IniciarPasoAtaque(Vector3 direccion, float distancia, float duracion)
+    {
+        if (!controlado || puedeVolar || !EnSuelo || EnImpulso || distancia <= 0f) return;
+        direccion.y = 0f;
+        if (direccion.sqrMagnitude < .001f) return;
+        direccionPasoAtaque = direccion.normalized;
+        tiempoPasoAtaque = Mathf.Max(.05f, duracion);
+        velocidadPasoAtaque = distancia / tiempoPasoAtaque;
+    }
+
+    public void CancelarPasoAtaque() => tiempoPasoAtaque = 0f;
+
+    private void AplicarPasoAtaque(ref Vector3 velocidadDeseada)
+    {
+        if (tiempoPasoAtaque <= 0f) return;
+        if (!EnSuelo || EnImpulso) { CancelarPasoAtaque(); return; }
+        float paso = Mathf.Min(tiempoPasoAtaque, Time.fixedDeltaTime);
+        float avance = velocidadPasoAtaque * paso;
+        Vector3 frente = rb.position + direccionPasoAtaque * (avance + .25f);
+        float pie = colisionCuerpo != null ? rb.position.y - colisionCuerpo.bounds.min.y : 1f;
+        if (!fisica.Raycast(frente + Vector3.up * .25f, Vector3.down, out RaycastHit suelo, pie + .6f, capaSuelo, QueryTriggerInteraction.Ignore) || suelo.normal.y < .55f)
+        { CancelarPasoAtaque(); return; }
+        velocidadDeseada += direccionPasoAtaque * (avance / Time.fixedDeltaTime);
+        tiempoPasoAtaque -= paso;
+    }
+
     private bool ComprobarApoyo()
     {
         if (colisionCuerpo == null)
             return false;
         Bounds b = colisionCuerpo.bounds;
-        Vector3 origen = new Vector3(b.center.x, b.min.y + 0.12f, b.center.z);
-        if (rb.linearVelocity.y > 0.5f || !Physics.Raycast(origen, Vector3.down, out RaycastHit apoyo,
-            0.12f + toleranciaSuelo, capaSuelo, QueryTriggerInteraction.Ignore) || apoyo.normal.y < 0.55f)
+        float radio = Mathf.Max(.05f, Mathf.Min(b.extents.x, b.extents.z) * .7f);
+        // Una plataforma ascendente puede solapar la sonda al mover su Rigidbody.
+        // El contacto del ultimo paso fisico conserva el apoyo tambien en ese caso.
+        if (contactoApoyo != null && contactoApoyo.enabled && contactoApoyo.gameObject.activeInHierarchy && Time.fixedTime - instanteApoyoFisico <= Time.fixedDeltaTime * 1.5f)
+        {
+            Vector3 punto = contactoApoyo.transform.TransformPoint(puntoContactoLocal);
+            Bounds baseContacto = contactoApoyo.bounds;
+            var cuerpoBase = contactoApoyo.attachedRigidbody;
+            var movil = cuerpoBase != null ? cuerpoBase.GetComponent<PlataformaMovil>() : null;
+            float margenMovimiento = movil != null ? Mathf.Abs(movil.VelocidadActual.y) * Time.fixedDeltaTime : 0f;
+            if (b.center.x >= baseContacto.min.x - radio && b.center.x <= baseContacto.max.x + radio &&
+                b.center.z >= baseContacto.min.z - radio && b.center.z <= baseContacto.max.z + radio &&
+                Mathf.Abs(b.min.y - punto.y) <= toleranciaSuelo + margenMovimiento + .02f && ResolverApoyo(contactoApoyo, punto)) return true;
+        }
+        Vector3 origen = new Vector3(b.center.x, b.min.y + .12f + radio, b.center.z);
+        if (!fisica.SphereCast(origen, radio, Vector3.down, out RaycastHit apoyo,
+            .12f + toleranciaSuelo, capaSuelo, QueryTriggerInteraction.Ignore) || apoyo.normal.y < .55f)
             return false;
-        float margenContacto = colisionCuerpo.contactOffset + apoyo.collider.contactOffset + 0.005f;
-        return apoyo.distance - 0.12f <= Mathf.Min(toleranciaSuelo, margenContacto);
+        return apoyo.distance - .12f <= toleranciaSuelo && ResolverApoyo(apoyo.collider, apoyo.point);
+    }
+
+    private bool ResolverApoyo(Collider colision, Vector3 punto)
+    {
+        var rigido = colision.attachedRigidbody;
+        var plataforma = rigido != null ? rigido.GetComponent<PlataformaMovil>() : null;
+        Vector3 velocidadBase = plataforma != null ? plataforma.VelocidadActual : rigido != null ? rigido.GetPointVelocity(punto) : Vector3.zero;
+        float verticalReferencia = plataforma != null && EnSuelo ? plataforma.VelocidadAnterior.y : velocidadBase.y;
+        if (rb.linearVelocity.y - verticalReferencia > .7f) return false;
+        velocidadApoyo = velocidadBase;
+        plataformaApoyo = plataforma;
+        return true;
     }
 
     private void OnCollisionEnter(Collision colision) => RegistrarParedes(colision);
@@ -262,6 +414,12 @@ public class MovimientoRobot : MonoBehaviour
         for (int i = 0; i < colision.contactCount; i++)
         {
             Vector3 normal = colision.GetContact(i).normal;
+            if (normal.y >= .55f && (capaSuelo.value & (1 << colision.collider.gameObject.layer)) != 0)
+            {
+                contactoApoyo = colision.collider;
+                puntoContactoLocal = contactoApoyo.transform.InverseTransformPoint(colision.GetContact(i).point);
+                instanteApoyoFisico = Time.fixedTime;
+            }
             if (Mathf.Abs(normal.y) < 0.55f)
                 normalesLaterales.Add(Vector3.ProjectOnPlane(normal, Vector3.up).normalized);
         }
@@ -296,12 +454,13 @@ public class MovimientoRobot : MonoBehaviour
 
     public bool IniciarImpulso(Vector3 direccion, float rapidez, float duracion, bool especial = false)
     {
-        if (!controlado || EnImpulso || rapidez <= 0f || duracion <= 0f)
+        if (Inmovilizado || !controlado || EnImpulso || rapidez <= 0f || duracion <= 0f)
             return false;
         direccion.y = 0f;
         if (direccion.sqrMagnitude < 0.001f)
             return false;
         direccionFijada = false;
+        CancelarPasoAtaque();
         direccionDash = direccion.normalized;
         ultimaDireccion = direccionDash;
         velocidadImpulso = rapidez;
@@ -316,6 +475,17 @@ public class MovimientoRobot : MonoBehaviour
     {
         tiempoDash = 0f;
         impulsoEspecial = false;
+    }
+    public void EstablecerInmovilizado(bool estado)
+    {
+        Inmovilizado=estado;TerminarComboAereo();CancelarImpulso();CancelarPasoAtaque();saltoSolicitado=dashSolicitado=false;entrada=Vector2.zero;
+        if(rb!=null&&!rb.isKinematic)rb.linearVelocity=Vector3.zero;
+    }
+    public void PrepararReaparicion(Vector3 posicion)
+    {
+        EstablecerInmovilizado(false);energiaVuelo=duracionVuelo;vueloAgotado=false;
+        transform.position=posicion;if(rb!=null){rb.position=posicion;if(!rb.isKinematic)rb.linearVelocity=Vector3.zero;}
+        contactoApoyo=null;saltoHasta=ultimoApoyo=-100f;ignorarSueloHasta=0;EnSuelo=false;
     }
 
     public void EstablecerControl(bool nuevoEstado)
@@ -334,6 +504,9 @@ public class MovimientoRobot : MonoBehaviour
         }
 
         saltoSolicitado = false;
+        saltoHasta = ultimoApoyo = -100f;
+        velocidadApoyo = ultimaVelocidadApoyo = Vector3.zero;
+        contactoApoyo = null;
         dashSolicitado = false;
         entrada = Vector2.zero;
         direccionFijada = false;
@@ -349,6 +522,8 @@ public class MovimientoRobot : MonoBehaviour
             return;
         ultimaDireccion = direccion.normalized;
         direccionFijada = true;
+        anguloVisual=Mathf.Atan2(ultimaDireccion.x,ultimaDireccion.z)*Mathf.Rad2Deg;velocidadGiro=0;
+        if(modeloVisual!=null)modeloVisual.rotation=Quaternion.LookRotation(ultimaDireccion);
     }
 
     public Vector3 ObtenerDireccionDeseada()
@@ -407,16 +582,21 @@ public class MovimientoRobot : MonoBehaviour
             }
         }
 
-        rb.linearVelocity = new Vector3(velocidadDeseada.x, rb.linearVelocity.y, velocidadDeseada.z);
+        velocidadDeseada.y = EnSuelo ? velocidadApoyo.y : rb.linearVelocity.y;
+        if (EnSuelo) { velocidadDeseada.x += velocidadApoyo.x; velocidadDeseada.z += velocidadApoyo.z; }
+        AplicarGravedadRobot(ref velocidadDeseada);
+        FrenarAntesDelSuelo(ref velocidadDeseada);
+        rb.linearVelocity = velocidadDeseada;
     }
 
     private void FrenarAntesDelSuelo(ref Vector3 velocidadActual)
     {
+        if (EnSuelo && plataformaApoyo != null) return;
         if (velocidadActual.y > 0f || colisionCuerpo == null)
             return;
         float pie = Mathf.Max(0.1f, rb.position.y - colisionCuerpo.bounds.min.y);
         float tramo = pie + 0.3f + Mathf.Abs(velocidadActual.y) * Time.fixedDeltaTime;
-        if (!Physics.Raycast(rb.position + Vector3.up * 0.2f, Vector3.down, out RaycastHit hit, tramo, capaSuelo, QueryTriggerInteraction.Ignore) || hit.normal.y < 0.55f)
+        if (!fisica.Raycast(rb.position + Vector3.up * 0.2f, Vector3.down, out RaycastHit hit, tramo, capaSuelo, QueryTriggerInteraction.Ignore) || hit.normal.y < 0.55f)
             return;
         float minimo = hit.point.y + pie + 0.015f;
         if (rb.position.y + velocidadActual.y * Time.fixedDeltaTime < minimo)
@@ -450,6 +630,9 @@ public class MovimientoRobot : MonoBehaviour
 
     private void OnDisable()
     {
+        saltoHasta = ultimoApoyo = -100f;
+        CancelarPasoAtaque();
+        contactoApoyo = null;
         saltoSolicitado = false;
         dashSolicitado = false;
         direccionFijada = false;

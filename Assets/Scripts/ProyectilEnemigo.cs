@@ -3,12 +3,14 @@ using UnityEngine;
 
 public class ProyectilEnemigo : MonoBehaviour
 {
+    [SerializeField, Min(0.01f)] private float radioImpacto = 0.2f;
     private Vector3 direccion;
     private float velocidad;
     private float distanciaRestante;
     private int danio;
     private LayerMask capas;
     private EfectoBala efecto;
+    public void CambiarTamano(float escala,float radio){transform.localScale=Vector3.one*escala;radioImpacto=radio;}
     public void Preparar(GameObject modelo, Vector3 rumbo, float rapidez, float alcance, int cantidadDanio, LayerMask mascara)
     {
         direccion = rumbo.normalized;
@@ -32,8 +34,13 @@ public class ProyectilEnemigo : MonoBehaviour
 
     private void Update()
     {
-        float paso = Mathf.Min(distanciaRestante, velocidad * Time.deltaTime);
-        var impactos = Physics.RaycastAll(transform.position, direccion, paso, capas, QueryTriggerInteraction.Ignore);
+        if(Time.timeScale<=0||MenuJuego.BloqueaEntrada)return;
+        Avanzar(velocidad * Time.deltaTime);
+    }
+    private void Avanzar(float distancia)
+    {
+        float paso = Mathf.Min(distanciaRestante, distancia);
+        var impactos = Physics.SphereCastAll(transform.position, radioImpacto, direccion, paso, capas, QueryTriggerInteraction.Ignore);
         Array.Sort(impactos, (a, b) => a.distance.CompareTo(b.distance));
         foreach (var impacto in impactos)
         {
@@ -43,7 +50,7 @@ public class ProyectilEnemigo : MonoBehaviour
                 var personaje = vida.GetComponent<MovimientoRobot>();
                 if (!vida.EstaVivo() || personaje == null || !personaje.EstaControlado())
                     continue;
-                vida.RecibirDanio(danio);
+                vida.RecibirProyectil(danio,-direccion);
             }
 
             AudioManager.Reproducir(SonidoJuego.Impacto, impacto.point, 0.5f);

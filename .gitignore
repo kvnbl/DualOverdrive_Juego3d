@@ -94,3 +94,5 @@ ServerData/
 
 # Scene Dependency Cache
 [Assets]/SceneDependencyCache*
+
+/Docs/

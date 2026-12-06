@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 2174963372164203352}
   - component: {fileID: 2896366808746622419}
   - component: {fileID: 7406976777741895841}
+  - component: {fileID: 493040165672333418}
   m_Layer: 6
   m_Name: Enemigo
   m_TagString: Untagged
@@ -31,7 +32,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 6.46}
-  m_LocalScale: {x: 2, y: 2, z: 2}
+  m_LocalScale: {x: 2.8, y: 2.8, z: 2.8}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 6947417377056701168}
@@ -97,7 +98,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3b6107ce10c8792419682883ad6b23f9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::VidaEnemigo
-  vidaMaxima: 5
+  vidaMaxima: 32
   sonidoGolpe: {fileID: 8300000, guid: 473b53538ae629b468c808faa7362db3, type: 3}
   permitirCorte: 1
 --- !u!114 &2896366808746622419
@@ -113,19 +114,26 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemigoEmbestida
   controlPersonajes: {fileID: 0}
-  distanciaDeteccion: 10
+  distanciaDeteccion: 24
   capasVision:
     serializedVersion: 2
     m_Bits: 153
   capaJugador:
     serializedVersion: 2
     m_Bits: 8
-  velocidadEmbestida: 22
-  duracionPreparacion: 0.5
+  velocidadAcercamiento: 5.6
+  distanciaEmbestida: 4.5
+  capasEscenario:
+    serializedVersion: 2
+    m_Bits: 145
+  margenObstaculos: 0.1
+  profundidadSuelo: 0.5
+  velocidadEmbestida: 26
+  duracionPreparacion: 0.35
   duracionEmbestida: 0.5
-  duracionRecuperacion: 0.8
+  duracionRecuperacion: 0.55
   radioImpacto: 0.7
-  danio: 3
+  danio: 2
   velocidadRetroceso: 5
   duracionRetroceso: 0.15
   animador: {fileID: 365798506930737696}
@@ -143,7 +151,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b78b452f92b04654fb6541afd81527e3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SoltarEnergia
-  probabilidad: 0.7
+  probabilidad: 0.2
+--- !u!114 &493040165672333418
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 283367010104375724}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6efc51f67fd4a6a4b86567182ffde732, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EstadoImpactoEnemigo
+  gravedad: 26
+  velocidadMinimaChoque: 7
+  danioMaximoChoque: 12
+  explosionImpacto: {fileID: 1033976770044616202, guid: 4cba8e1a65406d242983691cdf1c1ac0, type: 3}
+  ventanaSuspension: 1.15
+  alturaMaximaJefe: 6.5
 --- !u!1 &3492181858103222832
 GameObject:
   m_ObjectHideFlags: 0

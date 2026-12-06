@@ -9,6 +9,9 @@ public class EfectoBala : MonoBehaviour
     [SerializeField] private MeshRenderer resplandor;
     [SerializeField] private GameObject prefabImpacto;
     [SerializeField] private Color color = new Color(0.12f, 0.8f, 1f);
+    [SerializeField] private bool usarNucleoIndependiente;
+    [SerializeField] private Color colorNucleo=new Color(.9f,1,1);
+    public void ConfigurarColores(Color exterior,Color interior){color=exterior;colorNucleo=interior;usarNucleoIndependiente=true;cambiar=true;Actualizar();}
     [SerializeField, Range(0.1f, 2f)] private float brillo = 1f;
     [SerializeField] private bool mostrarEstela = true;
     [SerializeField, Min(0.01f)] private float anchoEstela = 0.14f;
@@ -52,7 +55,7 @@ public class EfectoBala : MonoBehaviour
     private void Actualizar()
     {
         Pintar(carcasa, color * brillo);
-        Pintar(nucleo, Color.Lerp(color, Color.white, 0.88f) * brillo);
+        Pintar(nucleo, (usarNucleoIndependiente?colorNucleo:Color.Lerp(color, Color.white, 0.88f)) * brillo);
         if (resplandor != null)
         {
             Pintar(resplandor, color * brillo * intensidadResplandor);

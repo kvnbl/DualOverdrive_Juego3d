@@ -5,18 +5,23 @@ public class VidaRobot : MonoBehaviour
     [SerializeField]
     private int vidaMaxima = 5;
     [SerializeField, Min(0f)]
-    private float invulnerabilidadTrasGolpe = 0.45f;
+    private float invulnerabilidadTrasGolpe = 0.9f;
+    private RespuestaVisualDanio respuesta;
     private float proximoDanio;
     private int vidaActual;
-    public bool Invulnerable => Time.time < proximoDanio;
+    public bool Protegido { get; set; }
+    public bool Invulnerable => Protegido || Time.time < proximoDanio || (TryGetComponent<MovimientoRobot>(out var m)&&!m.PuedeVolar&&(m.EnImpulso||m.EnComboAereo));
+    public void RecibirProyectil(int cantidad,Vector3 desdeAtacante){if(TryGetComponent<EscudoDron>(out var escudo)&&escudo.IntentarBloquear(desdeAtacante))return;RecibirDanio(cantidad);}
     private void Awake()
     {
         vidaActual = vidaMaxima;
+        respuesta = GetComponent<RespuestaVisualDanio>();
+        if (respuesta == null) respuesta = gameObject.AddComponent<RespuestaVisualDanio>();
     }
 
     public void RecibirDanio(int cantidad)
     {
-        if (vidaActual <= 0 || cantidad <= 0 || Time.time < proximoDanio)
+        if (vidaActual <= 0 || cantidad <= 0 || Invulnerable)
         {
             return;
         }
@@ -25,6 +30,7 @@ public class VidaRobot : MonoBehaviour
         AudioManager.Reproducir(SonidoJuego.DanioJugador, transform.position);
         vidaActual -= cantidad;
         vidaActual = Mathf.Max(vidaActual, 0);
+        if (vidaActual > 0) respuesta.Mostrar(invulnerabilidadTrasGolpe, true);
         if (vidaActual <= 0)
         {
             gameObject.SetActive(false);
@@ -43,6 +49,12 @@ public class VidaRobot : MonoBehaviour
     {
         if (vidaActual > 0)
             vidaActual = vidaMaxima;
+    }
+    public void Reanimar()
+    {
+        vidaActual=vidaMaxima;proximoDanio=Time.time+.9f;Protegido=false;
+        if(respuesta!=null)respuesta.Restaurar();
+        gameObject.SetActive(true);
     }
 
     public int ObtenerVidaActual()

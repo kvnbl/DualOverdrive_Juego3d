@@ -7,6 +7,7 @@ public class MisilAreaJefe : MonoBehaviour
     private float tiempo, duracion, radio;
     private bool terminado;
     private int danio = 2;
+    private GameObject aviso;
     public static void Lanzar(Vector3 desde, Vector3 hacia, float alcanceExplosion, float segundos = 0.95f, int dano = 2)
     {
         var g = new GameObject("MisilAreaJefe");
@@ -17,6 +18,8 @@ public class MisilAreaJefe : MonoBehaviour
         m.radio = alcanceExplosion;
         m.duracion = segundos;
         m.danio = Mathf.Max(1, dano);
+        var advertencia=Resources.Load<GameObject>("Robot/AvisoMisil");
+        if(advertencia!=null) { m.aviso=Instantiate(advertencia,hacia+Vector3.up*.06f,Quaternion.Euler(90,0,0)); m.aviso.transform.localScale=Vector3.one*alcanceExplosion*2; }
         var prefab = Resources.Load<GameObject>("Robot/MisilJefeVisual");
         if (prefab != null)
             Instantiate(prefab, g.transform);
@@ -64,6 +67,9 @@ public class MisilAreaJefe : MonoBehaviour
         if (terminado)
             return;
         terminado = true;
+        if(aviso!=null) Destroy(aviso);
+        var explosion=Resources.Load<GameObject>("Robot/ExplosionMisil");
+        if(explosion!=null) { var fx=Instantiate(explosion,posicion,Quaternion.identity); fx.transform.localScale=Vector3.one*Mathf.Max(.3f,radio/4); Destroy(fx,3f); }
         AudioManager.Reproducir(SonidoJuego.Explosion, posicion);
         var golpeados = new HashSet<VidaRobot>();
         foreach (var col in Physics.OverlapSphere(posicion, radio, 1 << 3, QueryTriggerInteraction.Ignore))
@@ -79,4 +85,5 @@ public class MisilAreaJefe : MonoBehaviour
 
         Destroy(gameObject);
     }
+    private void OnDestroy() { if(aviso!=null) Destroy(aviso); }
 }

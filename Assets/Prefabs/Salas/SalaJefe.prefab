@@ -71,6 +71,9 @@ MonoBehaviour:
   esperaInicial: 0.4
   intervaloEntreEnemigos: 0.35
   puertas: []
+  retornoSeguro: {fileID: 0}
+  margenCaida: 3
+  mantenerPuertasCerradasAlCompletar: 1
   alActivarse:
     m_PersistentCalls:
       m_Calls: []

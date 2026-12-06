@@ -9,21 +9,29 @@ public class VidaEnemigo : MonoBehaviour
     [SerializeField]
     private bool permitirCorte = true;
     public event System.Action Murio;
-    private int vidaActual;
-    private void Awake() => vidaActual = vidaMaxima;
+    private float vidaActual;
+    public bool Protegido { get; set; }
+    private RespuestaVisualDanio respuesta;
+    public EstadoImpactoEnemigo Impacto {get;private set;}
+    private void Awake(){vidaActual=vidaMaxima;Impacto=GetComponent<EstadoImpactoEnemigo>();if(Impacto==null)Impacto=gameObject.AddComponent<EstadoImpactoEnemigo>();}
     public bool EstaVivo() => vidaActual > 0;
-    public int ObtenerVidaActual() => Mathf.Max(0, vidaActual);
+    public int ObtenerVidaActual() => Mathf.CeilToInt(Mathf.Max(0, vidaActual));
+    public float VidaActualExacta => Mathf.Max(0, vidaActual);
     public int ObtenerVidaMaxima() => vidaMaxima;
     public void RecibirDanio(int cantidad) => AplicarDanio(cantidad, false, Vector3.zero);
+    public void RecibirDanio(float cantidad) => AplicarDanio(cantidad, false, Vector3.zero);
     public void RecibirDanioPorCorte(int cantidad, Vector3 direccion, Vector3 normalCorte = default) => AplicarDanio(cantidad, true, direccion, normalCorte);
-    private void AplicarDanio(int cantidad, bool corte, Vector3 direccion, Vector3 normalCorte = default)
+    private void AplicarDanio(float cantidad, bool corte, Vector3 direccion, Vector3 normalCorte = default)
     {
-        if (vidaActual <= 0)
+        if (Protegido || vidaActual <= 0 || cantidad <= 0)
         {
             return;
         }
 
         vidaActual -= cantidad;
+        if (respuesta == null) { respuesta=GetComponent<RespuestaVisualDanio>(); if(respuesta==null) respuesta=gameObject.AddComponent<RespuestaVisualDanio>(); }
+        if (vidaActual > 0) respuesta.Mostrar(0.09f, false);
+        else respuesta.Restaurar();
         AudioManager.Reproducir(SonidoJuego.Impacto, transform.position);
         if (!AudioManager.Existe && sonidoGolpe != null)
         {
@@ -32,6 +40,7 @@ public class VidaEnemigo : MonoBehaviour
 
         if (vidaActual <= 0)
         {
+            Impacto?.Restaurar();
             AudioManager.Reproducir(SonidoJuego.MuerteEnemigo, transform.position);
             Murio?.Invoke();
             corte = corte && permitirCorte;

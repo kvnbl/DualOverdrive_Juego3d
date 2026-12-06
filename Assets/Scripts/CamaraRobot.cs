@@ -12,8 +12,10 @@ public class CamaraRobot : MonoBehaviour
     private float distancia = 6.5f;
     [SerializeField]
     private float alturaObjetivo = 0.55f;
+    [SerializeField,Range(0,2)] private float desplazamientoHombro=1.05f;
     [SerializeField]
     private float inclinacion = 24f;
+    [SerializeField] private float giroInicial;
     [SerializeField]
     private float sensibilidadRaton = 0.13f;
     [SerializeField]
@@ -24,6 +26,7 @@ public class CamaraRobot : MonoBehaviour
     private float distanciaMaxima = 10f;
     [SerializeField]
     private Vector2 limitesVerticales = new Vector2(-10f, 65f);
+    [SerializeField] private Vector2 limitesVerticalesDron = new Vector2(-65f, 75f);
     [SerializeField]
     private bool capturarRaton = true;
     [Header("Paredes y suavizado")]
@@ -38,9 +41,15 @@ public class CamaraRobot : MonoBehaviour
     private float giro, distanciaActual, velocidadDistancia;
     private Vector3 pivote, velocidadPivote;
     private bool iniciado, cursorCapturado;
+    private float guiaHasta,giroGuia,velocidadGuia;
+    [Header("Seguimiento de combo aereo")]
+    [SerializeField] bool autoApuntarCombo=true;
+    [SerializeField,Min(.01f)] float suavizadoCombo=.1f;
+    float velocidadGiroCombo,velocidadInclinacionCombo;
     private readonly RaycastHit[] colisiones = new RaycastHit[32];
     private void Start()
     {
+        giro=giroInicial;
         distanciaActual = distancia;
         if (objetivo != null)
             ReiniciarSeguimiento();
@@ -50,7 +59,7 @@ public class CamaraRobot : MonoBehaviour
 
     private void Update()
     {
-        if (objetivo == null || Time.timeScale <= 0f)
+        if (objetivo == null || Time.timeScale <= 0f || MenuJuego.BloqueaEntrada)
         {
             CapturarCursor(false);
             return;
@@ -58,7 +67,7 @@ public class CamaraRobot : MonoBehaviour
 
         var teclado = Keyboard.current;
         var raton = Mouse.current;
-        if (teclado != null && teclado.escapeKey.wasPressedThisFrame && capturarRaton)
+        if (MenuJuego.Instancia==null&&teclado != null && teclado.escapeKey.wasPressedThisFrame && capturarRaton)
             CapturarCursor(!cursorCapturado);
         if (capturarRaton && !cursorCapturado && raton != null && raton.leftButton.wasPressedThisFrame && (EventSystem.current == null || !EventSystem.current.IsPointerOverGameObject()))
             CapturarCursor(true);
@@ -67,8 +76,16 @@ public class CamaraRobot : MonoBehaviour
             entrada = raton.delta.ReadValue() * sensibilidadRaton;
         if (Gamepad.current != null)
             entrada += Gamepad.current.rightStick.ReadValue() * (sensibilidadMando * Time.unscaledDeltaTime);
+        if(entrada.sqrMagnitude>.0001f)guiaHasta=0;
+        if(Time.unscaledTime<guiaHasta)
+        {
+            giro=Mathf.SmoothDampAngle(giro,giroGuia,ref velocidadGuia,.2f,Mathf.Infinity,Time.unscaledDeltaTime);
+            inclinacion=Mathf.Lerp(inclinacion,18,1-Mathf.Exp(-Time.unscaledDeltaTime*5));
+        }
         giro += entrada.x;
-        inclinacion = Mathf.Clamp(inclinacion - entrada.y, limitesVerticales.x, limitesVerticales.y);
+        bool apuntandoDron = objetivo.TryGetComponent(out MovimientoRobot actor) && actor.PuedeVolar;
+        Vector2 limites = apuntandoDron ? limitesVerticalesDron : limitesVerticales;
+        inclinacion = Mathf.Clamp(inclinacion - entrada.y, limites.x, limites.y);
         if (raton != null && (cursorCapturado || !capturarRaton))
             distancia = Mathf.Clamp(distancia - Mathf.Clamp(raton.scroll.ReadValue().y / 120f, -3f, 3f) * 0.65f, distanciaMinima, distanciaMaxima);
         if ((raton != null && raton.middleButton.wasPressedThisFrame && capturarRaton) || (Gamepad.current != null && Gamepad.current.rightStickButton.wasPressedThisFrame))
@@ -82,16 +99,26 @@ public class CamaraRobot : MonoBehaviour
 
     private void LateUpdate()
     {
+        if(Time.timeScale<=0||MenuJuego.BloqueaEntrada)return;
         if (objetivo == null || !objetivo.gameObject.activeInHierarchy)
             return;
         if (!iniciado)
             ReiniciarSeguimiento();
         Vector3 deseado = objetivo.position + Vector3.up * alturaObjetivo;
+        Vector3 puntoMira=deseado;
+        if(autoApuntarCombo&&objetivo.TryGetComponent<CombateRobot>(out var combate)&&combate.ObjetivoAereo!=null&&objetivo.GetComponent<MovimientoRobot>().EstaControlado()&&objetivo.GetComponent<MovimientoRobot>().EnComboAereo)
+        {
+            var rival=combate.ObjetivoAereo;var col=rival.GetComponent<Collider>();Vector3 blanco=col!=null?col.ClosestPoint(deseado):rival.transform.position;
+            Vector3 hacia=blanco-deseado;if(hacia.sqrMagnitude>.1f){float meta=Mathf.Atan2(hacia.x,hacia.z)*Mathf.Rad2Deg;giro=Mathf.SmoothDampAngle(giro,meta,ref velocidadGiroCombo,suavizadoCombo,Mathf.Infinity,Time.deltaTime);inclinacion=Mathf.SmoothDampAngle(inclinacion,Mathf.Clamp(14-Mathf.Atan2(hacia.y,Mathf.Max(.1f,Vector3.ProjectOnPlane(hacia,Vector3.up).magnitude))*Mathf.Rad2Deg,-15,35),ref velocidadInclinacionCombo,suavizadoCombo,Mathf.Infinity,Time.deltaTime);puntoMira=Vector3.Lerp(deseado,blanco,.6f);}
+        }
         pivote = Vector3.SmoothDamp(pivote, deseado, ref velocidadPivote, suavizadoSeguimiento);
         Vector3 direccion = Quaternion.Euler(inclinacion, giro, 0f) * Vector3.back;
         // La colision se mide desde el jugador para no atravesar esquinas.
         Vector3 origenColision = deseado;
-        Vector3 propuesta = pivote + direccion * distancia;
+        Vector3 derecha=Quaternion.Euler(0,giro,0)*Vector3.right;
+        float hombro=desplazamientoHombro*Mathf.Clamp(distancia/6.5f,.3f,2);
+        Vector3 encuadre=pivote+derecha*hombro;
+        Vector3 propuesta = encuadre + direccion * distancia;
         Vector3 recorrido = propuesta - origenColision;
         float limite = recorrido.magnitude;
         int cantidad = Physics.SphereCastNonAlloc(origenColision, radioColision, recorrido.normalized, colisiones, limite, capasObstaculos, QueryTriggerInteraction.Ignore);
@@ -119,7 +146,8 @@ public class CamaraRobot : MonoBehaviour
         else
             distanciaActual = Mathf.SmoothDamp(distanciaActual, permitida, ref velocidadDistancia, suavizadoAlejamiento);
         transform.position = origenColision + recorrido.normalized * Mathf.Min(permitida, distanciaActual);
-        transform.rotation = Quaternion.LookRotation(deseado - transform.position, Vector3.up);
+        Vector3 encuadreFinal=puntoMira+derecha*hombro*Mathf.Clamp01(Mathf.Min(permitida,distanciaActual)/Mathf.Max(.1f,limite));
+        transform.rotation = Quaternion.LookRotation(encuadreFinal - transform.position, Vector3.up);
     }
 
     public void EstablecerObjetivo(Transform nuevoObjetivo)
@@ -129,6 +157,15 @@ public class CamaraRobot : MonoBehaviour
         objetivo = nuevoObjetivo;
         ReiniciarSeguimiento();
     }
+
+    public void OrientarRecorrido(Vector3 direccion)
+    {
+        if(!isActiveAndEnabled||direccion.sqrMagnitude<.01f)return;
+        giroGuia=Mathf.Atan2(direccion.x,direccion.z)*Mathf.Rad2Deg;velocidadGuia=0;guiaHasta=Time.unscaledTime+.9f;
+    }
+
+    public void SincronizarTrasReubicacion(Transform personaje)
+    { if(objetivo==personaje)ReiniciarSeguimiento(); }
 
     private void ReiniciarSeguimiento()
     {
@@ -157,4 +194,5 @@ public class CamaraRobot : MonoBehaviour
     }
 
     private void OnDisable() => CapturarCursor(false);
+    public void RestaurarCursorJuego(){if(capturarRaton)CapturarCursor(true);}
 }

@@ -18,7 +18,16 @@ public enum SonidoJuego
     Teletransporte,
     DanioJugador,
     MuerteEnemigo,
-    RecogerEspada
+    RecogerEspada,
+    PilarAviso,
+    PilarCaida,
+    PilarImpacto,
+    Punetazo,
+    Uppercut,
+    CargaCompleta,
+    DisparoCargado,
+    AtaqueCooperativo,
+    Checkpoint
 }
 
 public class AudioManager : MonoBehaviour
@@ -41,6 +50,17 @@ public class AudioManager : MonoBehaviour
     private float volumenGeneral = 0.8f;
     [SerializeField]
     private Sonido[] sonidos;
+    [Header("Musica del nivel y del jefe")]
+    [SerializeField] private AudioClip musicaNivel;
+    [SerializeField] private AudioClip musicaJefe;
+    [SerializeField, Range(0f, 1f)] private float volumenMusica = 0.45f;
+    [SerializeField, Min(0.1f)] private float segundosTransicion = 0.6f;
+    [SerializeField,Tooltip("Inicio y fin del tramo repetido, en segundos. Fin=0 usa todo el clip.")] private Vector2 bucleNivel,bucleJefe;
+    [SerializeField,Range(0,1f),Tooltip("0: repeticion directa sin fundido; mayor que 0: solapamiento en segundos.")] private float cruceBucle=0;
+    private readonly BucleMusical[] musica=new BucleMusical[2];
+    private int canal;
+    private float inicioCambio;
+    private bool cambiandoMusica;
     private static AudioManager instancia;
     public static bool Existe => instancia != null;
     private AudioSource[] fuentes;
@@ -54,6 +74,8 @@ public class AudioManager : MonoBehaviour
         }
 
         instancia = this;
+        for(int i=0;i<2;i++){var g=new GameObject("Music channel "+i);g.transform.SetParent(transform,false);musica[i]=g.AddComponent<BucleMusical>();}
+        CambiarMusica(musicaNivel);
         fuentes = new AudioSource[20];
         for (int i = 0; i < fuentes.Length; i++)
         {
@@ -65,6 +87,28 @@ public class AudioManager : MonoBehaviour
             fuentes[i].maxDistance = 45;
             fuentes[i].rolloffMode = AudioRolloffMode.Linear;
         }
+    }
+
+    public static void IniciarMusicaJefe()
+    {
+        if (instancia != null && instancia.musicaJefe != null) instancia.CambiarMusica(instancia.musicaJefe);
+    }
+    public static void IniciarMusicaNivel()
+    {
+        if (instancia != null) instancia.CambiarMusica(instancia.musicaNivel);
+    }
+    private void CambiarMusica(AudioClip clip)
+    {
+        if (musica[canal]==null || musica[canal].Clip==clip) return;
+        canal=1-canal;musica[canal].Configurar(clip,clip==musicaJefe?bucleJefe:bucleNivel,cruceBucle);
+        inicioCambio=Time.unscaledTime+.15f;cambiandoMusica=true;
+    }
+    private void Update()
+    {
+        if(musica[canal]==null)return;
+        float t=cambiandoMusica?Mathf.Clamp01((Time.unscaledTime-inicioCambio)/Mathf.Max(.1f,segundosTransicion)):1;
+        float v=volumenMusica*volumenGeneral;musica[canal].Volumen=v*t;musica[1-canal].Volumen=v*(1-t);
+        if(cambiandoMusica&&t>=1){cambiandoMusica=false;musica[1-canal].Detener();}
     }
 
     public static bool Reproducir(SonidoJuego evento, Vector3 posicion, float multiplicador = 1f)

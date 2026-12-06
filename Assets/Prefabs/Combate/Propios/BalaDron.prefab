@@ -384,7 +384,9 @@ MonoBehaviour:
   estela: {fileID: 8600566678785749298}
   resplandor: {fileID: 4343342529107074832}
   prefabImpacto: {fileID: 2118830022618316077, guid: b51a1e0dff5972d4cbe4eae8fe382ad7, type: 3}
-  color: {r: 1, g: 0.9211283, b: 0.12156862, a: 1}
+  color: {r: 0.05, g: 0.7, b: 1, a: 1}
+  usarNucleoIndependiente: 1
+  colorNucleo: {r: 0.9, g: 1, b: 1, a: 1}
   brillo: 1.43
   mostrarEstela: 1
   anchoEstela: 1
