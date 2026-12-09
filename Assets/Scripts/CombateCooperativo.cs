@@ -27,9 +27,14 @@ public class CombateCooperativo : MonoBehaviour
     public int GolpesCombo {get;private set;}
     public float UltimoGolpe {get;private set;}
     public bool Cargando=>cargando!=null;
+    public bool PreparandoAsistencia=>reservandoApoyo;
+    public float CargaAsistencia=>reservandoApoyo?Mathf.Clamp01((Time.time-inicioApoyo)/.55f):0;
+    public float RecargaAsistenciaManual=>control.Robot.EstaControlado()?combateDron.TiempoRecargaApoyoCargado:RecargaRestante;
+    public bool AsistenciaManualLista=>AmbosVivos()&&!control.RobotAtrapado&&!EnAtaqueConjunto&&RecargaAsistenciaManual<=0;
+    public float DisponibilidadAsistenciaManual=>!AmbosVivos()||control.RobotAtrapado||EnAtaqueConjunto?0:control.Robot.EstaControlado()?combateDron.DisponibilidadApoyoCargado:1-Mathf.Clamp01(RecargaRestante/Mathf.Max(1,recargaAsistencia));
     public bool ComboAereoActivo=>control!=null&&control.Robot.EstaControlado()&&control.Robot.EnComboAereo;
     string avisoAsistencia;float avisoHasta;
-    public string EstadoAsistencia=>Time.time<avisoHasta?avisoAsistencia:!AmbosVivos()?"R: COMPANERO CAIDO":control.RobotAtrapado?"R: ROBOT CAPTURADO":RecargaRestante>0?"R: RECARGA "+RecargaRestante.ToString("0.0")+" s":control.Dron.EstaControlado()?"R: DESCARGA LISTA":"R: APOYO LISTO";
+    public string EstadoAsistenciaManual=>Time.time<avisoHasta?avisoAsistencia:!AmbosVivos()?"R: COMPANERO CAIDO":control.RobotAtrapado?"R: ROBOT CAPTURADO":EnAtaqueConjunto?"ASISTENCIA EN ESPERA":RecargaAsistenciaManual>0?(control.Robot.EstaControlado()?"ASISTENCIA CARGADA ":"ASISTENCIA DEL ROBOT ")+RecargaAsistenciaManual.ToString("0.0")+" s":reservandoApoyo?(CargaAsistencia>=1?"SOLTAR R: ASISTENCIA CARGADA LISTA":"R: PREPARANDO ASISTENCIA CARGADA"):control.Dron.EstaControlado()?"R: ASISTENCIA DEL ROBOT LISTA":"MANTENER R: ASISTENCIA CARGADA LISTA";
     bool AvisarAsistencia(string texto){avisoAsistencia=texto;avisoHasta=Time.time+1.5f;return false;}
     ControlPersonajes control;CombateRobot combateRobot;CombateDron combateDron;SableRobot sable;
     MovimientoRobot cargando;float inicioCarga,proximaAsistencia,ultimaAsistencia;
@@ -56,16 +61,18 @@ public class CombateCooperativo : MonoBehaviour
         if(control.PartidaTerminada||Time.timeScale<=0||MenuJuego.BloqueaEntrada){CancelarCarga();reservandoApoyo=false;ataqueRobotSolicitado=false;return;}
         if(EnAtaqueConjunto){if(!AmbosVivos()||control.RobotAtrapado)CancelarConjunto();return;}
         var actual=control.ObtenerPersonajeActual().GetComponent<MovimientoRobot>();
+        if(actual!=control.Robot)reservandoApoyo=false;
         if((pulsando!=null&&(pulsando!=actual||pulsando.Inmovilizado||pulsando.EnImpulso))||(cargando!=null&&(cargando!=actual||!cargando.gameObject.activeInHierarchy||cargando.Inmovilizado||cargando.EnImpulso)))CancelarCarga();
         if(arma.WasPressedThisFrame()&&actual==control.Robot&&!control.RobotAtrapado&&!Cargando&&!combateRobot.Atacando)sable?.AlternarArma();
-        if(carga.WasPressedThisFrame()&&!actual.EnImpulso&&!actual.Inmovilizado){pulsando=actual;inicioPulsacion=Time.time;}
+        if(carga.WasPressedThisFrame()&&!actual.EnImpulso&&!actual.Inmovilizado){pulsando=actual;inicioPulsacion=Time.time;if(actual==control.Dron)combateDron.SolicitarDisparoNormal();}
         if(pulsando!=null&&cargando==null&&carga.IsPressed()&&Time.time-inicioPulsacion>=.22f){cargando=pulsando;inicioCarga=inicioPulsacion;avisoCarga=false;if(actual==control.Robot)combateRobot.Interrumpir();}
         if(cargando!=null&&!avisoCarga&&Carga>=1){avisoCarga=true;AudioManager.Reproducir(SonidoJuego.CargaCompleta,cargando.transform.position);}
+        if(cargando!=null)EfectosImpacto.Cargar(cargando.transform,Carga);
         if(pulsando!=null&&carga.WasReleasedThisFrame())
         {
             float valor=Carga;bool esCarga=cargando!=null;var actor=pulsando;CancelarCarga();
             if(esCarga){if(actor==control.Robot)combateRobot.IniciarCargado(valor);else combateDron.DispararCargado(valor);}
-            else if(actor==control.Robot)ataqueRobotSolicitado=true;else combateDron.SolicitarDisparoNormal();
+            else if(actor==control.Robot)ataqueRobotSolicitado=true;
         }
         var escudo=control.Dron.GetComponent<EscudoDron>();if(escudo!=null)escudo.Solicitar(actual==control.Dron&&especial.IsPressed());
         if(actual==control.Robot&&especial.WasPressedThisFrame()){CancelarCarga();combateRobot.SolicitarLanzamiento();}
@@ -84,27 +91,30 @@ public class CombateCooperativo : MonoBehaviour
     {
         if(asistenciaAutomatica&&!reservandoApoyo&&Time.time-ultimaAsistencia>=recargaAsistencia)IntentarAsistencia();
     }
-    public bool IntentarAsistencia()=>IntentarAsistencia(false);
-    public bool IntentarAsistencia(bool fuerte)
+    public bool IntentarAsistencia()=>IntentarAsistencia(false,false);
+    public bool IntentarAsistencia(bool fuerte)=>IntentarAsistencia(fuerte,true);
+    bool IntentarAsistencia(bool fuerte,bool mostrarAviso)
     {
-        if(!AmbosVivos())return AvisarAsistencia("R: COMPANERO CAIDO");
-        if(control.RobotAtrapado)return AvisarAsistencia("R: ROBOT CAPTURADO");
+        bool Fallar(string mensaje)=>mostrarAviso&&AvisarAsistencia(mensaje);
+        if(!AmbosVivos())return Fallar("R: COMPANERO CAIDO");
+        if(control.RobotAtrapado)return Fallar("R: ROBOT CAPTURADO");
         if(EnAtaqueConjunto)return false;
-        if(Time.time<proximaAsistencia)return AvisarAsistencia("R: RECARGANDO");
+        bool esCarga=fuerte&&control.Robot.EstaControlado();
+        if(esCarga?combateDron.TiempoRecargaApoyoCargado>0:Time.time<proximaAsistencia)return Fallar(esCarga?"R: ASISTENCIA CARGADA RECARGANDO":"R: RECARGANDO");
         if(control.Robot.EstaControlado())
         {
             var blanco=BuscarObjetivo(control.Robot.transform.position,control.Robot.ObtenerDireccion(),20);
-            if(fuerte){if(blanco==null||!combateDron.LanzarApoyoCargado(blanco))return false;}
+            if(esCarga){if(blanco==null||!combateDron.LanzarApoyoCargado(blanco))return Fallar("R: SIN OBJETIVO VISIBLE");}
             else if(!combateDron.IntentarApoyo(blanco))return false;
         }
         else
         {
             var enemigo=BuscarObjetivo(control.Dron.transform.position,Camera.main!=null?Camera.main.transform.forward:control.Dron.ObtenerDireccion(),20);
-            if(enemigo==null)return AvisarAsistencia("R: SIN ENEMIGOS CERCA");
+            if(enemigo==null)return Fallar("R: SIN ENEMIGOS CERCA");
             Vector3 centro=enemigo.GetComponent<Collider>().bounds.center,origen=control.Robot.GetComponent<Collider>().bounds.center;
             Vector3 punto=enemigo.GetComponent<Collider>().ClosestPoint(origen);
-            if(Vector3.Distance(origen,punto)>alcanceAsistenciaRobot)return AvisarAsistencia("R: ACERCA EL ROBOT");
-            if(Physics.Linecast(origen,punto,CapasJuego.Escenario,QueryTriggerInteraction.Ignore))return AvisarAsistencia("R: ROBOT SIN LINEA DE TIRO");
+            if(Vector3.Distance(origen,punto)>alcanceAsistenciaRobot)return Fallar("R: ACERCA EL ROBOT");
+            if(Physics.Linecast(origen,punto,CapasJuego.Escenario,QueryTriggerInteraction.Ignore))return Fallar("R: ROBOT SIN LINEA DE TIRO");
             var golpeados=new System.Collections.Generic.HashSet<VidaEnemigo>();
             foreach(var c in Physics.OverlapSphere(centro,4,1<<6,QueryTriggerInteraction.Ignore))
             {
@@ -114,7 +124,7 @@ public class CombateCooperativo : MonoBehaviour
             EfectosCombate.Pulso(centro,4,Color.cyan);var rayo=EfectosCombate.Linea(null,"Discharge",Color.cyan,.12f);rayo.useWorldSpace=true;rayo.positionCount=7;
             for(int i=0;i<7;i++)rayo.SetPosition(i,Vector3.Lerp(origen,centro,i/6f)+(i>0&&i<6?Random.insideUnitSphere*.25f:Vector3.zero));Destroy(rayo.gameObject,.3f);AudioManager.Reproducir(SonidoJuego.Energia,origen);
         }
-        avisoHasta=0;proximaAsistencia=Time.time+recargaAsistencia;ultimaAsistencia=Time.time;return true;
+        if(mostrarAviso)avisoHasta=0;proximaAsistencia=Time.time+recargaAsistencia;ultimaAsistencia=Time.time;return true;
     }
     static bool SueloDelante(Vector3 posicion,Vector3 dir,float distancia)=>Physics.Raycast(posicion+dir*distancia+Vector3.up*.3f,Vector3.down,2,CapasJuego.Escenario,QueryTriggerInteraction.Ignore);
     public VidaEnemigo BuscarObjetivo(Vector3 p,Vector3 frente,float alcance)
@@ -128,7 +138,7 @@ public class CombateCooperativo : MonoBehaviour
             d=dir.sqrMagnitude;mejor=v;
         }return mejor;
     }
-    public void CancelarCarga(){cargando=null;pulsando=null;}
+    public void CancelarCarga(){if(cargando!=null)EfectosImpacto.DetenerCarga(cargando.transform);cargando=null;pulsando=null;}
     public void CancelarEntradas(){CancelarCarga();reservandoApoyo=false;ataqueRobotSolicitado=false;if(control!=null)control.Dron.GetComponent<EscudoDron>()?.Solicitar(false);}
     public bool IntentarAtaqueConjunto()
     {

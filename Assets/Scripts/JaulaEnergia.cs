@@ -7,8 +7,11 @@ public sealed class JaulaEnergia : MonoBehaviour
     public event System.Action AlLiberar;
     public bool Capturar(ControlPersonajes gestor)
     {
+        if(control!=null||liberada)return false;
         if(gestor==null||!gestor.EstablecerRobotAtrapado(true))return false;
-        control=gestor;robot=gestor.Robot;transform.position=robot.transform.position;return true;
+        control=gestor;robot=gestor.Robot;transform.position=robot.transform.position;
+        if(!AudioManager.Reproducir(SonidoJuego.CapturaRobot,transform.position))AudioManager.Reproducir(SonidoJuego.AlertaJefe,transform.position);
+        EfectosCombate.Pulso(transform.position+Vector3.down*.8f,1.8f,new Color(.1f,.75f,1));return true;
     }
     void LateUpdate()
     {

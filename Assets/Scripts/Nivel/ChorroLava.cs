@@ -16,6 +16,8 @@ public class ChorroLava : MonoBehaviour
     private AudioSource fuente;
     private static AudioClip soplido,explosion;
     private int faseAnterior=-1;
+    [SerializeField] GameObject prefabParticulas;
+    ParticleSystem gotas,vapor;
     public bool Peligroso { get; private set; }
     public bool Avisando { get; private set; }
     public float SegundosSeguros
@@ -29,6 +31,17 @@ public class ChorroLava : MonoBehaviour
         peligro.enabled=false;
         fuente=gameObject.AddComponent<AudioSource>();fuente.playOnAwake=false;fuente.spatialBlend=1;fuente.minDistance=3;fuente.maxDistance=45;fuente.rolloffMode=AudioRolloffMode.Linear;fuente.volume=.25f;
         if(soplido==null)soplido=CrearSonido(false);if(explosion==null)explosion=CrearSonido(true);
+        if(prefabParticulas==null)prefabParticulas=Resources.Load<GameObject>("Efectos/Erupcion");
+        if(prefabParticulas!=null)
+        {
+            var efecto=Instantiate(prefabParticulas,transform);efecto.name="Erupcion";efecto.transform.localPosition=Vector3.up*.12f;
+            foreach(var ps in efecto.GetComponentsInChildren<ParticleSystem>())
+            {
+                ps.Stop(false,ParticleSystemStopBehavior.StopEmittingAndClear);
+                if(ps.name=="Gotas"){gotas=ps;var m=ps.main;m.startSpeed=Mathf.Sqrt(2*10.8f*Mathf.Max(1,altura)*.8f);var forma=ps.shape;forma.radius=radio*.5f;}
+                else if(ps.name=="Vapor")vapor=ps;
+            }
+        }
     }
     private static AudioClip CrearSonido(bool fuerte)
     {
@@ -41,7 +54,13 @@ public class ChorroLava : MonoBehaviour
         float t=Mathf.Repeat(Time.time+desfase,reposo+aviso+erupcion+retirada);
         Avisando=t>=reposo&&t<reposo+aviso;Peligroso=t>=reposo+aviso;
         int fase=Peligroso?2:Avisando?1:0;
-        if(fase!=faseAnterior){if(fase==1)fuente.PlayOneShot(soplido,.6f);if(fase==2)fuente.PlayOneShot(explosion);faseAnterior=fase;}
+        if(fase!=faseAnterior)
+        {
+            if(fase==1){fuente.PlayOneShot(soplido,.6f);vapor?.Play(false);}
+            if(fase==2){fuente.PlayOneShot(explosion);gotas?.Play(false);vapor?.Play(false);}
+            if(fase==0){gotas?.Stop(false,ParticleSystemStopBehavior.StopEmitting);vapor?.Stop(false,ParticleSystemStopBehavior.StopEmitting);}
+            faseAnterior=fase;
+        }
         peligro.enabled=Peligroso;
         float h=.02f;
         if(Avisando)h=.3f+.3f*Mathf.Abs(Mathf.Sin(Time.time*14));
@@ -50,4 +69,5 @@ public class ChorroLava : MonoBehaviour
         columna.localPosition=Vector3.up*h*.5f;columna.localScale=new Vector3(radio*2,h,radio*2);
         bloque.SetFloat("_Brillo",Avisando?2+Mathf.Abs(Mathf.Sin(Time.time*14))*3:Peligroso?3:1);boca.SetPropertyBlock(bloque);
     }
+    void OnDisable(){Peligroso=Avisando=false;if(peligro!=null)peligro.enabled=false;gotas?.Stop(false,ParticleSystemStopBehavior.StopEmittingAndClear);vapor?.Stop(false,ParticleSystemStopBehavior.StopEmittingAndClear);faseAnterior=-1;}
 }

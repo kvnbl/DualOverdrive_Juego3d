@@ -1814,7 +1814,7 @@ MonoBehaviour:
     MANTENER DER. 
     ESCUDO
 
-    R  DESCARGA DEL ROBOT
+    R  ASISTENCIA DEL ROBOT
 
     ESPACIO  ASCENDER
 
@@ -6207,9 +6207,9 @@ MonoBehaviour:
     F 
     PUNOS / ESPADA
 
-    R  RAFAGA DEL DRON
+    R  ASISTENCIA: 5 DISPAROS
 
-    MANTENER R  APOYO CARGADO
+    MANTENER R  ASISTENCIA CARGADA
 
     SHIFT 
     DASH CON PROTECCION'
@@ -11835,7 +11835,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'IZQ. > IZQ. > DER.
+  m_text: 'DER.  LANZAMIENTO
 
     LEVANTAR Y SEGUIR AL RIVAL
 

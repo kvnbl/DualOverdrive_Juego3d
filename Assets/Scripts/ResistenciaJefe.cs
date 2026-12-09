@@ -23,6 +23,8 @@ public class ResistenciaJefe : MonoBehaviour
             GetComponent<JefeSpiderTank>()?.InterrumpirPorImpacto();
             GetComponent<EstadoImpactoEnemigo>()?.Aturdir(duracionVentana);
             EfectosCombate.Pulso(transform.position,4,new Color(1,.65f,.1f));AudioManager.Reproducir(SonidoJuego.Nucleo,transform.position);
+            EfectosImpacto.Emitir("Ruptura",GetComponent<Collider>().bounds.center,Vector3.up,1.5f);
+            EfectosImpacto.Acentuar(transform.position,.1f);
         }
     }
     void Update()

@@ -2,6 +2,9 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+#endif
 
 public class Viewer : MonoBehaviour
 {
@@ -18,6 +21,55 @@ public class Viewer : MonoBehaviour
     public GameObject _Cam;
 
     private bool isPaused;
+    static bool Pulsar(KeyCode tecla)
+    {
+        #if ENABLE_INPUT_SYSTEM
+        var k=Keyboard.current;if(k==null)return false;
+        return tecla==KeyCode.LeftArrow?k.leftArrowKey.wasPressedThisFrame:tecla==KeyCode.RightArrow?k.rightArrowKey.wasPressedThisFrame:tecla==KeyCode.Space&&k.spaceKey.wasPressedThisFrame;
+        #else
+        return Input.GetKeyDown(tecla);
+        #endif
+    }
+    static bool Clic
+    {
+        get {
+            #if ENABLE_INPUT_SYSTEM
+            return Mouse.current!=null&&Mouse.current.leftButton.wasPressedThisFrame;
+            #else
+            return Input.GetMouseButtonDown(0);
+            #endif
+        }
+    }
+    static bool Rotando
+    {
+        get {
+            #if ENABLE_INPUT_SYSTEM
+            return Mouse.current!=null&&Mouse.current.rightButton.isPressed;
+            #else
+            return Input.GetMouseButton(1);
+            #endif
+        }
+    }
+    static Vector2 PosicionRaton
+    {
+        get {
+            #if ENABLE_INPUT_SYSTEM
+            return Mouse.current!=null?Mouse.current.position.ReadValue():Vector2.zero;
+            #else
+            return Input.mousePosition;
+            #endif
+        }
+    }
+    static Vector2 DeltaRaton
+    {
+        get {
+            #if ENABLE_INPUT_SYSTEM
+            return Mouse.current!=null?Mouse.current.delta.ReadValue()*.1f:Vector2.zero;
+            #else
+            return new Vector2(Input.GetAxis("Mouse X"),Input.GetAxis("Mouse Y"));
+            #endif
+        }
+    }
    
     // Start is called before the first frame update
     void Start()
@@ -60,26 +112,26 @@ public class Viewer : MonoBehaviour
 
 
 
-        if(Input.GetKeyDown(KeyCode.LeftArrow))
+        if(Pulsar(KeyCode.LeftArrow))
         {
             Previous();
         }
-        if (Input.GetKeyDown(KeyCode.RightArrow))
+        if (Pulsar(KeyCode.RightArrow))
         {
             Next();
         }
-        if ((Input.GetKeyDown(KeyCode.Space) && !Particles[showNum].IsAlive()) || (Input.GetKeyDown(KeyCode.Space) && isPaused))
+        if ((Pulsar(KeyCode.Space) && !Particles[showNum].IsAlive()) || (Pulsar(KeyCode.Space) && isPaused))
         {
             PlayFX();
         }
-        else if(Input.GetKeyDown(KeyCode.Space) && Particles[showNum].IsAlive() && !isPaused)
+        else if(Pulsar(KeyCode.Space) && Particles[showNum].IsAlive() && !isPaused)
         {
             PauseFX();
         }
 
-        if(Input.GetMouseButtonDown(0))
+        if(Clic)
         {
-            Ray ray = _Cam.GetComponent<Camera>().ScreenPointToRay(Input.mousePosition);
+            Ray ray = _Cam.GetComponent<Camera>().ScreenPointToRay(PosicionRaton);
             RaycastHit hit;
             if(Physics.Raycast(ray, out hit, Mathf.Infinity))
             {
@@ -94,10 +146,10 @@ public class Viewer : MonoBehaviour
         
 
         //Camera Rotate
-        if (Input.GetMouseButton(1))
+        if (Rotando)
         {
-            float xRotateMove = Input.GetAxis("Mouse X") * Time.deltaTime * Rotspeed;
-            float yRotateMove = Input.GetAxis("Mouse Y") * Time.deltaTime * Rotspeed;
+            float xRotateMove = DeltaRaton.x * Time.deltaTime * Rotspeed;
+            float yRotateMove = DeltaRaton.y * Time.deltaTime * Rotspeed;
 
             Vector3 stagePosition = ShowPos.transform.position;
 

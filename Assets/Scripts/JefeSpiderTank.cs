@@ -30,6 +30,8 @@ public class JefeSpiderTank : MonoBehaviour, IRespuestaMuerteEnemigo
     private float velocidadMovimiento = 1.5f;
     [SerializeField, Min(1)]
     private float velocidadEmbestida = 12f;
+    [SerializeField,Min(.2f)] float duracionEmbestida=.65f;
+    AvisoAtaque avisoCarga;float restanteCarga;
     [SerializeField, Min(0.1f)]
     private float anticipacionEmbestida = 1.1f;
     [SerializeField, Min(1)]
@@ -147,6 +149,7 @@ public class JefeSpiderTank : MonoBehaviour, IRespuestaMuerteEnemigo
         }
 
         float paso = (embistiendo ? velocidadEmbestida * (FaseDos ? 1.15f : 1) : velocidadMovimiento) * Time.fixedDeltaTime;
+        if(embistiendo)paso=Mathf.Min(paso,restanteCarga);
         Vector3 destino = cuerpo.position + rumbo * paso;
         if (limitesSala != null)
         {
@@ -190,7 +193,8 @@ public class JefeSpiderTank : MonoBehaviour, IRespuestaMuerteEnemigo
         if (embistiendo && colision != null)
         {
             Bounds b = colision.bounds;
-            foreach (var c in Physics.OverlapBox(b.center + direccionCarga * 0.4f, b.extents + Vector3.one * 0.3f, Quaternion.identity, 1 << 3, QueryTriggerInteraction.Ignore))
+            Vector3 extensionBarrido=b.extents+new Vector3(Mathf.Abs(desplazamiento.x),Mathf.Abs(desplazamiento.y),Mathf.Abs(desplazamiento.z))*.5f+Vector3.one*.15f;
+            foreach (var c in Physics.OverlapBox(b.center+desplazamiento*.5f,extensionBarrido,Quaternion.identity,1<<3,QueryTriggerInteraction.Ignore))
             {
                 var v = c.GetComponentInParent<VidaRobot>();
                 var mover = c.GetComponentInParent<MovimientoRobot>();
@@ -198,12 +202,14 @@ public class JefeSpiderTank : MonoBehaviour, IRespuestaMuerteEnemigo
                     continue;
                 if (Physics.Linecast(b.center, c.bounds.center, CapasJuego.Escenario, QueryTriggerInteraction.Ignore))
                     continue;
-                v.RecibirDanio(danioEmbestida);
+                int antes=v.ObtenerVidaActual();v.RecibirDanio(danioEmbestida);
+                if(v.EstaVivo()&&v.ObtenerVidaActual()<antes)mover.RecibirEmpuje(direccionCarga);
                 alcanzados.Add(v);
             }
 
             if (desplazamiento.sqrMagnitude < 0.00001f)
                 embistiendo = false;
+            restanteCarga=Mathf.Max(0,restanteCarga-desplazamiento.magnitude);if(restanteCarga<.05f)embistiendo=false;
         }
     }
 
@@ -294,11 +300,15 @@ public class JefeSpiderTank : MonoBehaviour, IRespuestaMuerteEnemigo
                     cuerpo.rotation = Quaternion.LookRotation(direccionCarga);
                 else
                     transform.rotation = Quaternion.LookRotation(direccionCarga);
+                restanteCarga=CalcularRecorridoCarga();
+                float ancho=colision!=null?Vector3.Dot(new Vector3(Mathf.Abs(direccionCarga.z),0,Mathf.Abs(direccionCarga.x)),colision.bounds.extents)*2:3;
+                avisoCarga=AvisoAtaque.Trayecto(new Vector3(transform.position.x,alturaSuelo,transform.position.z),direccionCarga,ancho,restanteCarga+Mathf.Max(1,colision!=null?colision.bounds.extents.z:1),Mathf.Max(.55f,anticipacionEmbestida/ritmoAtaques));
                 yield return PausaAtaque(FaseDos ? anticipacionEmbestida * 0.8f : anticipacionEmbestida);
+                LimpiarAvisoCarga();
                 preparandoCarga = false;
                 alcanzados.Clear();
                 embistiendo = true;
-                float fin = Time.time + 1.1f;
+                float fin=Time.time+duracionEmbestida;
                 AudioManager.Reproducir(SonidoJuego.DashDron, transform.position);
                 while (embistiendo && Time.time < fin)
                     yield return new WaitForFixedUpdate();
@@ -329,6 +339,7 @@ public class JefeSpiderTank : MonoBehaviour, IRespuestaMuerteEnemigo
 
     public float Morir()
     {
+        LimpiarAvisoCarga();
         if (Derrotado)
             return -1;
         Derrotado = true;
@@ -446,12 +457,24 @@ public class JefeSpiderTank : MonoBehaviour, IRespuestaMuerteEnemigo
         efecto.transform.localScale *= final ? 1.7f : 1f;
         Destroy(efecto, 3f);
     }
-    private void OnDisable() {LimpiarRefuerzos();if(jaula!=null)jaula.Liberar();}
+    private void OnDisable(){LimpiarAvisoCarga();LimpiarRefuerzos();if(jaula!=null)jaula.Liberar();}
     public void InterrumpirPorImpacto()
     {
-        if(Derrotado)return;StopAllCoroutines();rutinaActiva=false;embistiendo=preparandoCarga=puedeCaminar=preparandoCaptura=false;
+        if(Derrotado)return;LimpiarAvisoCarga();StopAllCoroutines();rutinaActiva=false;embistiendo=preparandoCarga=puedeCaminar=preparandoCaptura=false;
         foreach(var b in balas)if(b!=null)Destroy(b);balas.Clear();
         foreach(var m in FindObjectsByType<MisilAreaJefe>(FindObjectsSortMode.None))Destroy(m.gameObject);
         proximaOleada=Mathf.Max(proximaOleada,Time.time+4);reintentarCaptura=Time.time+2;
+    }
+    void LimpiarAvisoCarga(){if(avisoCarga!=null)Destroy(avisoCarga.gameObject);avisoCarga=null;}
+    float CalcularRecorridoCarga()
+    {
+        float largo=velocidadEmbestida*(FaseDos?1.15f:1)*duracionEmbestida;Vector3 p=transform.position;
+        Bounds zona=limitesSala!=null?limitesSala.bounds:new Bounds(new Vector3((limiteX.x+limiteX.y)*.5f,p.y,(limiteZ.x+limiteZ.y)*.5f),new Vector3(limiteX.y-limiteX.x,20,limiteZ.y-limiteZ.x));
+        Vector3 margen=colision!=null?colision.bounds.extents:Vector3.one;
+        if(direccionCarga.x>.001f)largo=Mathf.Min(largo,(zona.max.x-margen.x-p.x)/direccionCarga.x);
+        if(direccionCarga.x<-.001f)largo=Mathf.Min(largo,(zona.min.x+margen.x-p.x)/direccionCarga.x);
+        if(direccionCarga.z>.001f)largo=Mathf.Min(largo,(zona.max.z-margen.z-p.z)/direccionCarga.z);
+        if(direccionCarga.z<-.001f)largo=Mathf.Min(largo,(zona.min.z+margen.z-p.z)/direccionCarga.z);
+        return Mathf.Max(.1f,largo);
     }
 }

@@ -16,6 +16,8 @@ public class EstadoImpactoEnemigo : MonoBehaviour
     public bool Suspendido=>EnAire&&llegoALaAltura;
     public float AlturaElevacion {get;private set;}
     public bool PuedeLanzarse=>resistencia==null||resistencia.Desprotegido;
+    public bool PuedeElevarse=>PuedeLanzarse&&!EnAire&&Actual!=Estado.Lanzado&&Actual!=Estado.Recuperando&&Time.time>=proximaElevacion;
+    float proximaElevacion;
     VidaEnemigo vida;Rigidbody cuerpo;Collider colision;ResistenciaJefe resistencia;
     Transform modelo;Animator animador;float ritmoAnimacion;Quaternion rotacionModelo;bool guardado,cinematico,gravedadOriginal,impactoGastado;
     RigidbodyConstraints restricciones;float inicio,fin,suspension,velocidadPrevia,girarHasta,anguloGiro;Vector3 ejeGiro=Vector3.right;
@@ -53,7 +55,7 @@ public class EstadoImpactoEnemigo : MonoBehaviour
     {
         if(cuerpo==null)cuerpo=GetComponent<Rigidbody>();
         if(resistencia==null)resistencia=GetComponent<ResistenciaJefe>();
-        if(!vida.EstaVivo()||vida.Protegido||!PuedeLanzarse||cuerpo==null)return false;
+        if(!vida.EstaVivo()||vida.Protegido||!PuedeElevarse||cuerpo==null)return false;
         Guardar();Actual=Estado.Aire;impactoGastado=false;fin=Time.time+8;llegoALaAltura=false;girarHasta=0;anguloGiro=0;cuerpo.useGravity=true;
         if(resistencia!=null)altura=Mathf.Min(altura,alturaMaximaJefe);
         if(colision!=null&&Physics.BoxCast(colision.bounds.center,colision.bounds.extents*.85f,Vector3.up,out var techo,Quaternion.identity,altura,CapasJuego.Escenario,QueryTriggerInteraction.Ignore))altura=Mathf.Max(.3f,techo.distance-.2f);
@@ -133,7 +135,7 @@ public class EstadoImpactoEnemigo : MonoBehaviour
         impactoGastado=true;float dano=Mathf.Clamp((rapidez-velocidadMinimaChoque)*.9f+3,3,danioMaximoChoque);
         if(otro!=null&&otro!=vida){DanioCombate.Golpear(otro,dano,cuerpo.linearVelocity.normalized);otro.Impacto?.Lanzar(cuerpo.linearVelocity.normalized,5,2);}vida.RecibirDanio(dano);EfectosCombate.Explosion(p,explosionImpacto,.65f);AudioManager.Reproducir(SonidoJuego.Explosion,p,.65f);if(vida.EstaVivo())Recuperar();
     }
-    void Recuperar(){if(!vida.EstaVivo())return;Actual=Estado.Recuperando;fin=Time.time+.4f;if(cuerpo!=null)cuerpo.linearVelocity=new Vector3(0,Mathf.Min(0,cuerpo.linearVelocity.y),0);if(modelo!=null)modelo.localRotation=rotacionModelo;}
+    void Recuperar(){if(!vida.EstaVivo())return;proximaElevacion=Time.time+.7f;Actual=Estado.Recuperando;fin=Time.time+.4f;if(cuerpo!=null)cuerpo.linearVelocity=new Vector3(0,Mathf.Min(0,cuerpo.linearVelocity.y),0);if(modelo!=null)modelo.localRotation=rotacionModelo;}
     public void Restaurar()
     {
         Actual=Estado.Libre;if(!guardado)return;guardado=false;

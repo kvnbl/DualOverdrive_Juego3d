@@ -122,7 +122,7 @@
             ],
             "bindings": [
                 {
-                    "name": "", "id": "5d131dd1-ff7d-4dff-bfba-6033f42574fd", "path": "<Keyboard>/q",
+                    "name": "", "id": "5d131dd1-ff7d-4dff-bfba-6033f42574fd", "path": "<Keyboard>/r",
                     "interactions": "", "processors": "", "groups": "Keyboard&Mouse", "action": "ApoyoDron",
                     "isComposite": false, "isPartOfComposite": false
                 },

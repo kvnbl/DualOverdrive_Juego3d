@@ -44,7 +44,7 @@ public partial class MenuJuego : MonoBehaviour
         if(avisoInicial!=null)
         {
             float t=Time.unscaledTime-inicioNivel;avisoInicial.gameObject.SetActive(!esInicio&&Actual==Pantalla.Jugando&&t<36);
-            avisoInicial.text=t<12?"WASD  MOVER    ESPACIO  SALTAR / VOLAR    SHIFT  DASH\nTAB  CAMBIAR PERSONAJE    ESC  PAUSA Y CONTROLES":t<24?"CLIC IZQ.  ATAQUE    MANTENER IZQ.  CARGADO\n DERECHO  LANZAMIENTO    F  ESPADA / PUNOS":"R  ASISTENCIA    MANTENER R  APOYO CARGADO\nDERECHO: LANZAR / ESCUDO    X: ATAQUE CONJUNTO";
+            avisoInicial.text=t<12?"WASD  MOVER    ESPACIO  SALTAR / VOLAR    SHIFT  DASH\nTAB  CAMBIAR PERSONAJE    ESC PAUSA Y CONTROLES":t<24?"CLIC IZQ.  ATAQUE    MANTENER IZQ.  CARGADO\n DERECHO  LANZAMIENTO    F  ESPADA / PUNOS":"R  ASISTENCIA DEL COMPANERO\nROBOT: MANTENER R  ASISTENCIA CARGADA    X: ATAQUE CONJUNTO";
         }
     }
     public void Pausar(){if(esInicio||Actual!=Pantalla.Jugando||(control!=null&&control.PartidaTerminada))return;control?.GetComponent<CombateCooperativo>()?.CancelarEntradas();Mostrar(Pantalla.Pausa);}

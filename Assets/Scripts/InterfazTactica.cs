@@ -30,6 +30,7 @@ public class InterfazTactica : MonoBehaviour
     public TMP_Text estadoCombate;
     public Image energiaConjunta,cargaAtaque;
     public Image resistenciaJefe;public TMP_Text estadoResistencia;
+    public TMP_Text estadoAsistencia;public Image progresoAsistencia;
     private JefeSpiderTank jefe;
     private ControlPersonajes control;
     private float buscarJefe;
@@ -50,6 +51,8 @@ public class InterfazTactica : MonoBehaviour
         if(coop!=null)
         {
             if(energiaConjunta!=null)energiaConjunta.fillAmount=coop.EnergiaConjunta;
+            if(estadoAsistencia!=null){estadoAsistencia.text=coop.EstadoAsistenciaManual;estadoAsistencia.color=coop.AsistenciaManualLista?new Color(.35f,1,.8f):Color.white;}
+            if(progresoAsistencia!=null){progresoAsistencia.fillAmount=coop.PreparandoAsistencia&&coop.AsistenciaManualLista?coop.CargaAsistencia:coop.DisponibilidadAsistenciaManual;progresoAsistencia.color=coop.AsistenciaManualLista?Color.cyan:new Color(.3f,.4f,.5f);}
             if(cargaAtaque!=null){cargaAtaque.transform.parent.gameObject.SetActive(coop.Cargando);cargaAtaque.fillAmount=coop.Carga;}
             if(estadoCombate!=null){var s=robot.movimiento!=null?robot.movimiento.GetComponent<SableRobot>():null;estadoCombate.text=(s!=null&&s.Equipado?"ESPADA":"PUNOS")+"  F: CAMBIAR\n"+(coop.GolpesCombo>1?coop.GolpesCombo+" GOLPES  |  ":"")+(coop.EnergiaConjunta>=.999f?"X: COOPERATIVO LISTO":"COOPERATIVO "+Mathf.RoundToInt(coop.EnergiaConjunta*100)+"%");}
         }
@@ -62,9 +65,7 @@ public class InterfazTactica : MonoBehaviour
         if(avisoCaptura!=null)avisoCaptura.gameObject.SetActive(control!=null&&control.RobotAtrapado);
         if (energiaVuelo != null && dron.movimiento != null)
             energiaVuelo.fillAmount = dron.movimiento.EnergiaVuelo;
-        if (estadoDron != null && combateDron != null)
-            estadoDron.text = dron.movimiento != null && dron.movimiento.EstaControlado() ? "VUELO" : combateDron.TiempoRecargaApoyo > 0 ? "APOYO " + combateDron.TiempoRecargaApoyo.ToString("0.0") + " s" : "APOYO LISTO";
-        if(coop!=null&&estadoDron!=null)estadoDron.text=coop.EstadoAsistencia;
+        if(estadoDron!=null)estadoDron.text=dron.vida!=null&&!dron.vida.EstaVivo()?"DRON CAIDO":dron.movimiento!=null&&dron.movimiento.EstaControlado()?"VUELO":"DRON ACTIVO";
         if(dron.movimiento!=null&&dron.movimiento.EstaControlado()&&dron.movimiento.TryGetComponent<EscudoDron>(out var escudo)&&estadoCombate!=null)estadoCombate.text="ESCUDO "+Mathf.RoundToInt(escudo.Energia*100)+"%\n"+(coop!=null&&coop.EnergiaConjunta>=.999f?"X: COOPERATIVO LISTO":"CLIC: DISPARO  |  MANTENER: CARGA");
     }
 

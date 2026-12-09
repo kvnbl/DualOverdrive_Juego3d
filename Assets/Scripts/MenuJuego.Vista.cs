@@ -9,11 +9,15 @@ public partial class MenuJuego
         if(paginaControles==null)return;
         foreach(var texto in paginaControles.GetComponentsInChildren<TMP_Text>(true))
         {
+            if(texto.text.Contains("F  PUNOS / ESPADA")){texto.text=ControlesRobot;continue;}
+            if(texto.text.Contains("ESPACIO  ASCENDER")){texto.text=ControlesDron;continue;}
             texto.text=texto.text.Replace("IZQ. > IZQ. > DER.","DER.  LANZAMIENTO");
-            if(texto.text.Contains("R  RAFAGA DEL DRON")&&!texto.text.Contains("MANTENER R  APOYO CARGADO"))
-                texto.text=texto.text.Replace("R  RAFAGA DEL DRON","R  RAFAGA DEL DRON\nMANTENER R  APOYO CARGADO");
+            if(texto.text.Contains("R  ASISTENCIA: 5 DISPAROS")&&!texto.text.Contains("MANTENER R  ASISTENCIA CARGADA"))
+                texto.text=texto.text.Replace("R  ASISTENCIA: 5 DISPAROS","R  ASISTENCIA: 5 DISPAROS\nMANTENER R  ASISTENCIA CARGADA");
         }
     }
+    const string ControlesRobot="IZQ.  COMBO NORMAL\nMANTENER IZQ.  CARGADO\nDER.  LANZAMIENTO\nF  PUNOS / ESPADA\nR  ASISTENCIA: 5 DISPAROS\nMANTENER R  ASISTENCIA CARGADA\nSHIFT  DASH CON PROTECCION";
+    const string ControlesDron="IZQ.  DISPARO NORMAL\nMANTENER IZQ.  BALA CARGADA\nMANTENER DER.  ESCUDO\nR  ASISTENCIA DEL ROBOT\nESPACIO  ASCENDER\nSHIFT  EMBESTIDA\nEL DASH NO DA PROTECCION";
     static readonly Color Fondo=new Color(.018f,.03f,.065f,1),Panel=new Color(.035f,.08f,.14f,1),Cian=new Color(.2f,.85f,1),Naranja=new Color(1,.65f,.18f);
     RectTransform Rect(Transform padre,string nombre,Vector2 p,Vector2 tam)
     {
@@ -64,7 +68,7 @@ public partial class MenuJuego
         Cabecera(paginaVictoria.transform,"NIVEL COMPLETADO","FABRICA DEL VOLCAN  /  SPIDER TANK DERROTADO");Texto(paginaVictoria.transform,"Result","MISION COMPLETADA",new Vector2(0,45),new Vector2(1000,56),28,Naranja);Boton(paginaVictoria.transform,"VictoryHome","VOLVER AL INICIO",-65);Boton(paginaVictoria.transform,"Replay","JUGAR DE NUEVO",-130);
         Cabecera(paginaDerrota.transform,"DERROTA","AMBOS PERSONAJES FUERA DE SERVICIO");Boton(paginaDerrota.transform,"DefeatRetry","REINTENTAR CHECKPOINT",0);Boton(paginaDerrota.transform,"DefeatHome","VOLVER AL INICIO",-65);
         Cabecera(paginaControles.transform,"CONTROLES Y COMBOS","DOS PERSONAJES  /  UN SOLO EQUIPO");
-        string[] titulos={"ROBOT","DRON","COMBOS"};string[] cuerpo={"IZQ.  COMBO NORMAL\nMANTENER IZQ.  CARGADO\nDER.  LANZAMIENTO\nF  PUNOS / ESPADA\nR  RAFAGA DEL DRON\nMANTENER R  APOYO CARGADO\nSHIFT  DASH CON PROTECCION","IZQ.  DISPARO NORMAL\nMANTENER IZQ.  BALA CARGADA\nMANTENER DER.  ESCUDO\nR  DESCARGA DEL ROBOT\nESPACIO  ASCENDER\nSHIFT  EMBESTIDA\nEL DASH NO DA PROTECCION","DER.  LANZAMIENTO\nLEVANTAR Y SEGUIR AL RIVAL\nIZQ. EN EL AIRE  COMBO\nDER. EN EL AIRE  REMATE\nX  ATAQUE CONJUNTO\nJEFE: AGOTAR RESISTENCIA\nLUEGO COMBEAR HASTA 12 GOLPES"};
+        string[] titulos={"ROBOT","DRON","COMBOS"};string[] cuerpo={"IZQ.  COMBO NORMAL\nMANTENER IZQ.  CARGADO\nDER.  LANZAMIENTO\nF  PUNOS / ESPADA\nR  ASISTENCIA: 5 DISPAROS\nMANTENER R  ASISTENCIA CARGADA\nSHIFT  DASH CON PROTECCION","IZQ.  DISPARO NORMAL\nMANTENER IZQ.  BALA CARGADA\nMANTENER DER.  ESCUDO\nR  ASISTENCIA DEL ROBOT\nESPACIO  ASCENDER\nSHIFT  EMBESTIDA\nEL DASH NO DA PROTECCION","DER.  LANZAMIENTO\nLEVANTAR Y SEGUIR AL RIVAL\nIZQ. EN EL AIRE  COMBO\nDER. EN EL AIRE  REMATE\nX  ATAQUE CONJUNTO\nJEFE: AGOTAR RESISTENCIA\nLUEGO COMBEAR HASTA 12 GOLPES"};
         for(int i=0;i<3;i++){float x=(i-1)*390;Marco(paginaControles.transform,new Vector2(x,-18),new Vector2(370,280));Texto(paginaControles.transform,"Column title",titulos[i],new Vector2(x,98),new Vector2(350,36),24,Naranja);var t=Texto(paginaControles.transform,"Column text",cuerpo[i],new Vector2(x,-30),new Vector2(350,224),17,Color.white);t.lineSpacing=12;}
         Texto(paginaControles.transform,"Shared","WASD: MOVER  /  RATON: CAMARA  /  TAB: CAMBIAR  /  ESC: PAUSA",new Vector2(0,-195),new Vector2(1200,42),18,Cian);Boton(paginaControles.transform,"Back","VOLVER",-265);
         Cabecera(paginaTransicion.transform,"TELETRANSPORTE","CARGANDO DESTINO...");Texto(paginaTransicion.transform,"Loading label","ESPERE",new Vector2(0,-20),new Vector2(900,80),30,Naranja);

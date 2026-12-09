@@ -54,6 +54,8 @@ MonoBehaviour:
   resplandor: {fileID: 7088836308607628699}
   prefabImpacto: {fileID: 2118830022618316077, guid: b51a1e0dff5972d4cbe4eae8fe382ad7, type: 3}
   color: {r: 1, g: 0.3, b: 0.08, a: 1}
+  usarNucleoIndependiente: 0
+  colorNucleo: {r: 0.9, g: 1, b: 1, a: 1}
   brillo: 1
   mostrarEstela: 1
   anchoEstela: 0.14
@@ -217,7 +219,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: a2a9f325e06338d4a89466f877b12739, type: 2}
+  - {fileID: 2100000, guid: 537f24a19f6735d4d920ee712deb26f3, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -307,7 +309,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: a2a9f325e06338d4a89466f877b12739, type: 2}
+  - {fileID: 2100000, guid: 537f24a19f6735d4d920ee712deb26f3, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0

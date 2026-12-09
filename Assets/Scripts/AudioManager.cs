@@ -27,7 +27,8 @@ public enum SonidoJuego
     CargaCompleta,
     DisparoCargado,
     AtaqueCooperativo,
-    Checkpoint
+    Checkpoint,
+    CapturaRobot
 }
 
 public class AudioManager : MonoBehaviour

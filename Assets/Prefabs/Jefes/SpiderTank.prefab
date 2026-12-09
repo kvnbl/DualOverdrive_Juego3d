@@ -66,7 +66,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: d3f89aaf54e6e2a40a43874ca2029cb2, type: 2}
+  - {fileID: 2100000, guid: dedc6ee0b90ade24093d1d42156f9e05, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -156,7 +156,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: d3f89aaf54e6e2a40a43874ca2029cb2, type: 2}
+  - {fileID: 2100000, guid: dedc6ee0b90ade24093d1d42156f9e05, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -277,7 +277,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: d3f89aaf54e6e2a40a43874ca2029cb2, type: 2}
+  - {fileID: 2100000, guid: dedc6ee0b90ade24093d1d42156f9e05, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -418,7 +418,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::JefeSpiderTank
   control: {fileID: 0}
   puertaEntrada: {fileID: 0}
-  prefabBala: {fileID: 194353885288728077, guid: 9690a61775bc43d4f88c0700e1b309ea, type: 3}
+  prefabBala: {fileID: 905271651050994929, guid: da95dbc286737144483cf0a382db2234, type: 3}
   visual: {fileID: 8024177864812936530}
   puntoDisparo: {fileID: 1249109521105126719}
   puntosDisparo:
@@ -430,7 +430,8 @@ MonoBehaviour:
   alturaSuelo: 4
   recuperacion: 1.25
   velocidadMovimiento: 3.3
-  velocidadEmbestida: 16
+  velocidadEmbestida: 32
+  duracionEmbestida: 0.65
   anticipacionEmbestida: 0.85
   danioDisparo: 2
   danioEmbestida: 3
@@ -562,7 +563,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: d3f89aaf54e6e2a40a43874ca2029cb2, type: 2}
+  - {fileID: 2100000, guid: dedc6ee0b90ade24093d1d42156f9e05, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -723,7 +724,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: d3f89aaf54e6e2a40a43874ca2029cb2, type: 2}
+  - {fileID: 2100000, guid: dedc6ee0b90ade24093d1d42156f9e05, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -844,7 +845,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: d3f89aaf54e6e2a40a43874ca2029cb2, type: 2}
+  - {fileID: 2100000, guid: dedc6ee0b90ade24093d1d42156f9e05, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -934,7 +935,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: d3f89aaf54e6e2a40a43874ca2029cb2, type: 2}
+  - {fileID: 2100000, guid: dedc6ee0b90ade24093d1d42156f9e05, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0

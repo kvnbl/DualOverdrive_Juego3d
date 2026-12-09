@@ -111,6 +111,13 @@ public class MovimientoRobot : MonoBehaviour
     public bool EnComboAereo=>objetivoAereo!=null&&Time.time<gravedadCombateHasta&&!EnSuelo;
     public bool EnSuelo { get; private set; }
     public Transform ModeloVisual=>modeloVisual;
+    Vector3 direccionEmpuje;float finEmpuje,rapidezEmpuje;
+    public void RecibirEmpuje(Vector3 direccion,float rapidez=13,float segundos=.28f)
+    {
+        if(Inmovilizado||rb==null||rb.isKinematic)return;
+        CancelarImpulso();CancelarPasoAtaque();GetComponent<CombateRobot>()?.Interrumpir();direccionEmpuje=Vector3.ProjectOnPlane(direccion,Vector3.up).normalized;rapidezEmpuje=rapidez;finEmpuje=Time.time+segundos;
+        rb.linearVelocity=direccionEmpuje*rapidez+Vector3.up*3;ignorarSueloHasta=Time.time+.1f;EnSuelo=false;
+    }
 
     public bool EnImpulso => tiempoDash > 0f;
     public float EnergiaVuelo => energiaVuelo / Mathf.Max(0.1f, duracionVuelo);
@@ -205,6 +212,11 @@ public class MovimientoRobot : MonoBehaviour
             return;
         }
 
+        if(Time.time<finEmpuje)
+        {
+            Vector3 forzada=direccionEmpuje*rapidezEmpuje*Mathf.Clamp01((finEmpuje-Time.time)/.28f);forzada.y=rb.linearVelocity.y;
+            AplicarGravedadRobot(ref forzada);QuitarEmpujeContraPared(ref forzada);rb.linearVelocity=forzada;return;
+        }
         Vector3 direccionMovimiento = ObtenerMovimiento();
         if (direccionMovimiento.sqrMagnitude > 0.001f && !EnImpulso && !direccionFijada)
             ultimaDireccion = direccionMovimiento.normalized;
@@ -445,7 +457,7 @@ public class MovimientoRobot : MonoBehaviour
     {
         if (camaraMovimiento == null)
             return new Vector3(entrada.x, 0f, entrada.y);
-        Vector3 adelante = Vector3.ProjectOnPlane(camaraMovimiento.forward, Vector3.up).normalized;
+        Vector3 adelante=camaraMovimiento.TryGetComponent<CamaraRobot>(out var cam)?cam.FrenteHorizontal:Vector3.ProjectOnPlane(camaraMovimiento.forward,Vector3.up).normalized;
         if (adelante.sqrMagnitude < 0.01f)
             adelante = Vector3.forward;
         Vector3 derecha = Vector3.Cross(Vector3.up, adelante);
@@ -483,6 +495,7 @@ public class MovimientoRobot : MonoBehaviour
     }
     public void PrepararReaparicion(Vector3 posicion)
     {
+        finEmpuje=0;
         EstablecerInmovilizado(false);energiaVuelo=duracionVuelo;vueloAgotado=false;
         transform.position=posicion;if(rb!=null){rb.position=posicion;if(!rb.isKinematic)rb.linearVelocity=Vector3.zero;}
         contactoApoyo=null;saltoHasta=ultimoApoyo=-100f;ignorarSueloHasta=0;EnSuelo=false;
@@ -515,15 +528,15 @@ public class MovimientoRobot : MonoBehaviour
         instanteContactos = -10f;
     }
 
-    public void FijarDireccion(Vector3 direccion)
+    public void FijarDireccion(Vector3 direccion,bool instantaneo=true)
     {
         direccion.y = 0f;
         if (direccion.sqrMagnitude < 0.001f)
             return;
         ultimaDireccion = direccion.normalized;
         direccionFijada = true;
-        anguloVisual=Mathf.Atan2(ultimaDireccion.x,ultimaDireccion.z)*Mathf.Rad2Deg;velocidadGiro=0;
-        if(modeloVisual!=null)modeloVisual.rotation=Quaternion.LookRotation(ultimaDireccion);
+        if(instantaneo){anguloVisual=Mathf.Atan2(ultimaDireccion.x,ultimaDireccion.z)*Mathf.Rad2Deg;velocidadGiro=0;
+        if(modeloVisual!=null)modeloVisual.rotation=Quaternion.LookRotation(ultimaDireccion);}
     }
 
     public Vector3 ObtenerDireccionDeseada()

@@ -9,12 +9,18 @@ public class VidaRobot : MonoBehaviour
     private RespuestaVisualDanio respuesta;
     private float proximoDanio;
     private int vidaActual;
+    private Animator animador;
+    private float velocidadAnimacion=1;
     public bool Protegido { get; set; }
     public bool Invulnerable => Protegido || Time.time < proximoDanio || (TryGetComponent<MovimientoRobot>(out var m)&&!m.PuedeVolar&&(m.EnImpulso||m.EnComboAereo));
     public void RecibirProyectil(int cantidad,Vector3 desdeAtacante){if(TryGetComponent<EscudoDron>(out var escudo)&&escudo.IntentarBloquear(desdeAtacante))return;RecibirDanio(cantidad);}
     private void Awake()
     {
         vidaActual = vidaMaxima;
+        var combate=GetComponent<CombateRobot>();
+        animador=combate!=null?combate.Animador:null;
+        if(animador==null)animador=GetComponentInChildren<Animator>(true);
+        if(animador!=null&&animador.speed>0)velocidadAnimacion=animador.speed;
         respuesta = GetComponent<RespuestaVisualDanio>();
         if (respuesta == null) respuesta = gameObject.AddComponent<RespuestaVisualDanio>();
     }
@@ -33,6 +39,7 @@ public class VidaRobot : MonoBehaviour
         if (vidaActual > 0) respuesta.Mostrar(invulnerabilidadTrasGolpe, true);
         if (vidaActual <= 0)
         {
+            EfectosImpacto.LiberarActor(transform);
             gameObject.SetActive(false);
         }
     }
@@ -54,7 +61,12 @@ public class VidaRobot : MonoBehaviour
     {
         vidaActual=vidaMaxima;proximoDanio=Time.time+.9f;Protegido=false;
         if(respuesta!=null)respuesta.Restaurar();
+        EfectosImpacto.LiberarActor(transform);
         gameObject.SetActive(true);
+        if(animador!=null&&animador.runtimeAnimatorController!=null&&animador.gameObject.activeInHierarchy)
+        {
+            animador.enabled=true;animador.speed=velocidadAnimacion;animador.Rebind();animador.Update(0);
+        }
     }
 
     public int ObtenerVidaActual()

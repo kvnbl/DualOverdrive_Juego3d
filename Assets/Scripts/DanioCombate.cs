@@ -3,12 +3,16 @@ using UnityEngine;
 
 public static class DanioCombate
 {
-    public static bool Golpear(VidaEnemigo vida,float dano,Vector3 direccion,bool corte=false,bool empujar=true,bool cuerpoACuerpo=true)
+    public static bool Golpear(VidaEnemigo vida,float dano,Vector3 direccion,bool corte=false,bool empujar=true,bool cuerpoACuerpo=true,Vector3? punto=null,bool remate=false)
     {
         if(vida==null||!vida.EstaVivo()||vida.Protegido)return false;
         float antes=vida.VidaActualExacta;
+        var col=vida.GetComponent<Collider>();
+        Vector3 contacto=punto??(col!=null?col.ClosestPoint(col.bounds.center-direccion.normalized*(col.bounds.extents.magnitude+1)):vida.transform.position);
         if(corte)vida.RecibirDanioPorCorte(Mathf.RoundToInt(dano),direccion);else vida.RecibirDanio(dano);
         if(vida.VidaActualExacta>=antes)return false;
+        if(cuerpoACuerpo)EfectosImpacto.Emitir(remate?"Remate":corte?"Corte":"Impacto",contacto,direccion);
+        if(remate)EfectosImpacto.Acentuar(contacto,.09f);
         CombateCooperativo.Activa?.RegistrarImpacto(vida);
         vida.GetComponent<ResistenciaJefe>()?.RecibirImpacto(dano,cuerpoACuerpo);
         if(vida.Impacto!=null&&vida.Impacto.Bloqueado)vida.Impacto.RecibirGolpe();

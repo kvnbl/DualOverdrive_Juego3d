@@ -19,6 +19,8 @@ public class CombateDron : MonoBehaviour
     [SerializeField] private bool apuntarConCamara = true;
     [SerializeField] private bool mostrarMira = true;
     private bool disparoSolicitado;
+    private bool disparoNormalPendiente;
+    private float finSolicitudNormal;
     private Camera camaraApuntado;
     private Vector3 objetivoMira;
     private readonly RaycastHit[] impactosMira = new RaycastHit[32];
@@ -46,17 +48,21 @@ public class CombateDron : MonoBehaviour
     private float radioEmbestida = 0.65f;
     [Header("Rafaga de apoyo del robot")]
     [SerializeField, Min(1)]
-    private int disparosApoyo = 3;
+    private int disparosApoyo = 5;
     [SerializeField, Min(0.08f)]
     private float intervaloApoyo = 0.15f;
     [SerializeField, Min(0.5f)]
     private float recargaApoyo = 5f;
+    [SerializeField,Min(.5f)] private float recargaApoyoCargado=5f;
     [SerializeField]
     private bool apoyoAutomatico = true;
     private MovimientoRobot robotApoyado;
     private int disparosPendientes;
     private float proximoDisparoApoyo, proximoApoyo;
+    private float proximoApoyoCargado;
     public float TiempoRecargaApoyo => Mathf.Max(0, proximoApoyo - Time.time);
+    public float TiempoRecargaApoyoCargado=>Mathf.Max(0,proximoApoyoCargado-Time.time);
+    public float DisponibilidadApoyoCargado=>1-Mathf.Clamp01(TiempoRecargaApoyoCargado/Mathf.Max(.5f,recargaApoyoCargado));
     public bool ApoyoAutomatico => apoyoAutomatico;
     public bool EnEmbestida => embistiendo && movimiento != null && movimiento.EnImpulso;
     private float tiempoAtaque;
@@ -91,6 +97,7 @@ public class CombateDron : MonoBehaviour
         tiempoAtaque -= Time.deltaTime;
         if (Time.timeScale <= 0f || MenuJuego.BloqueaEntrada)
         {
+            disparoNormalPendiente=disparoSolicitado=false;
             CancelarApoyo();
             CancelarEmbestida();
             return;
@@ -98,6 +105,7 @@ public class CombateDron : MonoBehaviour
 
         if (!movimiento.EstaControlado())
         {
+            disparoNormalPendiente=disparoSolicitado=false;
             if (embistiendo)
                 CancelarEmbestida();
             if (CombateCooperativo.Activa==null && apoyoAutomatico && disparosPendientes == 0 && Time.time >= proximoApoyo)
@@ -110,7 +118,7 @@ public class CombateDron : MonoBehaviour
         if(CombateCooperativo.Activa!=null&&CombateCooperativo.Activa.BloqueaNormal(movimiento))
         {
             if(!CombateCooperativo.Activa.EnAtaqueConjunto&&accionEspecial.WasPressedThisFrame())CombateCooperativo.Activa.CancelarCarga();
-            else {disparoSolicitado=false;return;}
+            else {disparoNormalPendiente=disparoSolicitado=false;return;}
         }
         if (embistiendo && !movimiento.EnImpulso)
             embistiendo = false;
@@ -297,11 +305,12 @@ public class CombateDron : MonoBehaviour
 
     private void LateUpdate()
     {
+        ActualizarDisparoNormal();
         if (movimiento.EstaControlado() && apuntarConCamara && Time.timeScale > 0f)
         {
             objetivoMira = ObtenerObjetivoMira();
             Vector3 rumbo = objetivoMira - transform.position;
-            if (visualDron != null && rumbo.sqrMagnitude > .001f) visualDron.rotation = Quaternion.LookRotation(rumbo);
+            if(visualDron!=null&&camaraApuntado!=null)visualDron.rotation=camaraApuntado.transform.rotation;
             if (disparoSolicitado && !embistiendo) Disparar(rumbo.normalized, objetivoMira);
         }
         else if (disparoSolicitado && movimiento.EstaControlado() && !embistiendo && Time.timeScale > 0f) Disparar();
@@ -314,22 +323,32 @@ public class CombateDron : MonoBehaviour
         if(!movimiento.EstaControlado()||movimiento.Inmovilizado||EnEmbestida||(TryGetComponent<EscudoDron>(out var escudo)&&escudo.Activo))return false;
         var objetivo=ObtenerObjetivoMira();var origen=puntoDisparo!=null?puntoDisparo.position:transform.position;
         if(Physics.Linecast(transform.position,origen,out var hit,CapasJuego.Escenario,QueryTriggerInteraction.Ignore))origen=hit.point+hit.normal*.02f;
-        var g=new GameObject("Charged shot");g.transform.position=origen;
+        EfectosImpacto.Emitir("Descarga",origen,objetivo-origen,.7f);
+        var g=new GameObject("Disparo");g.transform.position=origen;
         var bala=g.AddComponent<ProyectilDron>();bala.Preparar(prefabProyectil,objetivo-origen,velocidadProyectil*.85f,alcanceDisparo*1.4f,Mathf.Lerp(danioCargadoMinimo,danioCargadoMaximo,Mathf.Clamp01(carga)),capasDisparo,movimiento);
         bala.ConfigurarCarga(radioExplosionCargada,prefabExplosionCargada,escalaExplosionCargada);AudioManager.Reproducir(SonidoJuego.DisparoCargado,origen);return true;
     }
     public void SolicitarDisparoNormal()
     {
-        if(!movimiento.EstaControlado()||movimiento.Inmovilizado||EnEmbestida||tiempoAtaque>0||(TryGetComponent<EscudoDron>(out var e)&&e.Activo))return;
-        tiempoAtaque=intervaloAtaque;disparoSolicitado=true;
+        if(!PuedeDispararNormal())return;
+        disparoNormalPendiente=true;finSolicitudNormal=Time.time+Mathf.Max(.18f,intervaloAtaque);
+    }
+    bool PuedeDispararNormal()=>movimiento!=null&&movimiento.EstaControlado()&&!movimiento.Inmovilizado&&!EnEmbestida&&Time.timeScale>0&&!MenuJuego.BloqueaEntrada&&!(CombateCooperativo.Activa!=null&&CombateCooperativo.Activa.BloqueaNormal(movimiento))&&!(TryGetComponent<EscudoDron>(out var e)&&e.Activo);
+    void ActualizarDisparoNormal()
+    {
+        if(!disparoNormalPendiente)return;
+        if(Time.time>finSolicitudNormal||!PuedeDispararNormal()){disparoNormalPendiente=false;return;}
+        if(tiempoAtaque>0)return;
+        disparoNormalPendiente=false;tiempoAtaque=Mathf.Max(.05f,intervaloAtaque);disparoSolicitado=true;
     }
     public bool LanzarApoyoCargado(VidaEnemigo enemigo)
     {
-        if(enemigo==null||!enemigo.EstaVivo()||!isActiveAndEnabled||movimiento.EstaControlado()||!GetComponent<VidaRobot>().EstaVivo()||Time.time<proximoApoyo)return false;
+        if(enemigo==null||!enemigo.EstaVivo()||!isActiveAndEnabled||movimiento.EstaControlado()||!GetComponent<VidaRobot>().EstaVivo()||Time.time<proximoApoyoCargado)return false;
         Vector3 centro=enemigo.GetComponent<Collider>().bounds.center;
         if(Physics.Linecast(transform.position,centro,CapasJuego.Escenario,QueryTriggerInteraction.Ignore))return false;
-        var g=new GameObject("Energy projectile");g.transform.position=puntoDisparo!=null?puntoDisparo.position:transform.position;g.AddComponent<ProyectilApoyo>().Preparar(movimiento,centro,prefabProyectil);
-        proximoApoyo=Time.time+recargaApoyo;AudioManager.Reproducir(SonidoJuego.DisparoCargado,transform.position);return true;
+        CancelarApoyo();
+        var g=new GameObject("Asistencia");g.transform.position=puntoDisparo!=null?puntoDisparo.position:transform.position;g.AddComponent<ProyectilApoyo>().Preparar(movimiento,centro,prefabProyectil);
+        proximoApoyoCargado=Time.time+recargaApoyoCargado;AudioManager.Reproducir(SonidoJuego.DisparoCargado,transform.position);return true;
     }
     public void DispararDuranteConjunto()
     {
@@ -348,10 +367,12 @@ public class CombateDron : MonoBehaviour
         float cercano = alcance;
         for (int i = 0; i < n; i++)
         {
-            if (lista[i].collider.GetComponentInParent<MovimientoRobot>() != null) continue;
+            if(lista[i].collider.GetComponentInParent<MovimientoRobot>()!=null)continue;
+            if(lista[i].distance<Vector3.Dot(transform.position-rayo.origin,rayo.direction)+.25f)continue;
             cercano = Mathf.Min(cercano, lista[i].distance);
         }
-        return rayo.GetPoint(cercano);
+        float minimo=Mathf.Max(1,Vector3.Dot(transform.position-rayo.origin,rayo.direction)+1);
+        return rayo.GetPoint(Mathf.Max(minimo,cercano));
     }
 
     private void CancelarEmbestida()
@@ -364,7 +385,7 @@ public class CombateDron : MonoBehaviour
 
     private void OnDisable()
     {
-        disparoSolicitado = false;
+        disparoNormalPendiente=disparoSolicitado=false;tiempoAtaque=0;
         CancelarApoyo();
         CancelarEmbestida();
     }
