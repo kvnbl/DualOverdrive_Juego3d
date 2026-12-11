@@ -7,6 +7,11 @@ public class JefeSpiderTank : MonoBehaviour, IRespuestaMuerteEnemigo
 {
     [SerializeField]
     private ControlPersonajes control;
+    [Header("Presentacion")]
+    [SerializeField] bool esperarEntradaSala;
+    [SerializeField] string nombreJefe="SPIDER TANK";
+    [SerializeField,ColorUsage(false)] Color colorNombre=new Color(1,.08f,.04f);
+    [SerializeField,Min(.1f)] float duracionNombre=3;
     [SerializeField]
     private PuertaIndustrial puertaEntrada;
     [SerializeField]
@@ -63,6 +68,7 @@ public class JefeSpiderTank : MonoBehaviour, IRespuestaMuerteEnemigo
     private Vector2 tamanoZona = new Vector2(26f, 26f);
     private Vector2 limiteX, limiteZ;
     private Rigidbody cuerpo;
+    private bool cinematicoEnCombate;
     private Collider colision;
     private bool embistiendo, preparandoCarga, puedeCaminar;
     private Vector3 direccionCarga;
@@ -76,6 +82,9 @@ public class JefeSpiderTank : MonoBehaviour, IRespuestaMuerteEnemigo
     public bool Activo { get; private set; }
 
     public bool Derrotado { get; private set; }
+    public bool EnFaseFinal {get;private set;}
+    public Transform Visual=>visual;
+    public Transform BocaCanon=>puntosDisparo!=null&&puntosDisparo.Length>0&&puntosDisparo[0]!=null?puntosDisparo[0]:puntoDisparo;
 
     public string EstadoMovimiento { get; private set; } = "Inactivo";
     public float PorcentajeVida => vida != null ? vida.VidaActualExacta / Mathf.Max(1, vida.ObtenerVidaMaxima()) : 1;
@@ -87,6 +96,7 @@ public class JefeSpiderTank : MonoBehaviour, IRespuestaMuerteEnemigo
         if (control == null)
             control = FindFirstObjectByType<ControlPersonajes>();
         cuerpo = GetComponent<Rigidbody>();
+        cinematicoEnCombate=cuerpo!=null&&cuerpo.isKinematic;
         colision = GetComponent<Collider>();
         limiteX = new Vector2(transform.position.x - tamanoZona.x * 0.5f, transform.position.x + tamanoZona.x * 0.5f);
         limiteZ = new Vector2(transform.position.z - tamanoZona.y * 0.5f, transform.position.z + tamanoZona.y * 0.5f);
@@ -96,15 +106,19 @@ public class JefeSpiderTank : MonoBehaviour, IRespuestaMuerteEnemigo
         else alturaSuelo = transform.position.y;
         if (visual != null)
             posicionVisual = visual.localPosition;
+        SecuenciaFinalJefe.Activa?.RegistrarJefe(this);
+        if(esperarEntradaSala){vida.Protegido=true;if(cuerpo!=null){if(!cuerpo.isKinematic){cuerpo.linearVelocity=Vector3.zero;cuerpo.angularVelocity=Vector3.zero;}cuerpo.isKinematic=true;}}
     }
 
     private void Update()
     {
+        if(EnFaseFinal)return;
         if(Incapacitado){if(!estabaIncapacitado)InterrumpirPorImpacto();estabaIncapacitado=true;return;}estabaIncapacitado=false;
         if (Derrotado || Objetivo == null || !Objetivo.gameObject.activeInHierarchy)
             return;
         if (!Activo)
         {
+            if(esperarEntradaSala)return;
             if (Vector3.ProjectOnPlane(Objetivo.position - transform.position, Vector3.up).sqrMagnitude > radioActivacion * radioActivacion)
                 return;
             Activar();
@@ -131,6 +145,7 @@ public class JefeSpiderTank : MonoBehaviour, IRespuestaMuerteEnemigo
 
     private void FixedUpdate()
     {
+        if(EnFaseFinal)return;
         if(Incapacitado)return;
         if (!Activo || Derrotado || Objetivo == null || cuerpo == null)
             return;
@@ -234,6 +249,8 @@ public class JefeSpiderTank : MonoBehaviour, IRespuestaMuerteEnemigo
     {
         if (Activo || Derrotado) return;
         Activo = true;
+        if(esperarEntradaSala){vida.Protegido=false;if(cuerpo!=null)cuerpo.isKinematic=cinematicoEnCombate;}
+        PresentacionJefe.Mostrar(nombreJefe,colorNombre,duracionNombre);
         proximaOleada = Time.time + primeraOleada;
         AudioManager.IniciarMusicaJefe();
         if (puertaEntrada != null) puertaEntrada.Bloquear(true);
@@ -460,10 +477,29 @@ public class JefeSpiderTank : MonoBehaviour, IRespuestaMuerteEnemigo
     private void OnDisable(){LimpiarAvisoCarga();LimpiarRefuerzos();if(jaula!=null)jaula.Liberar();}
     public void InterrumpirPorImpacto()
     {
-        if(Derrotado)return;LimpiarAvisoCarga();StopAllCoroutines();rutinaActiva=false;embistiendo=preparandoCarga=puedeCaminar=preparandoCaptura=false;
+        if(Derrotado||EnFaseFinal)return;LimpiarAvisoCarga();StopAllCoroutines();rutinaActiva=false;embistiendo=preparandoCarga=puedeCaminar=preparandoCaptura=false;
         foreach(var b in balas)if(b!=null)Destroy(b);balas.Clear();
         foreach(var m in FindObjectsByType<MisilAreaJefe>(FindObjectsSortMode.None))Destroy(m.gameObject);
         proximaOleada=Mathf.Max(proximaOleada,Time.time+4);reintentarCaptura=Time.time+2;
+    }
+    public bool IntentarFaseFinal(float vidaRestante)
+    {
+        var fase=SecuenciaFinalJefe.Activa;return fase!=null&&fase.gameObject.scene==gameObject.scene&&fase.IntentarIniciar(this,vidaRestante);
+    }
+    public void PrepararFaseFinal()
+    {
+        InterrumpirPorImpacto();EnFaseFinal=true;LimpiarRefuerzos();if(jaula!=null)jaula.Liberar();vida.Impacto?.Restaurar();vida.Protegido=true;
+        if(cuerpo!=null){if(!cuerpo.isKinematic){cuerpo.linearVelocity=Vector3.zero;cuerpo.angularVelocity=Vector3.zero;}cuerpo.isKinematic=true;}
+        // La toma inicial siempre parte del suelo, incluso si el ultimo golpe lo elevo.
+        Physics.SyncTransforms();float pie=colision!=null?colision.bounds.min.y-transform.position.y:0;
+        Vector3 posicion=transform.position;float piso=limitesSala!=null?limitesSala.bounds.min.y:alturaSuelo;
+        if(Physics.Raycast(new Vector3(posicion.x,piso+.5f,posicion.z),Vector3.down,out var apoyo,3,CapasJuego.Escenario,QueryTriggerInteraction.Ignore))piso=apoyo.point.y;
+        posicion.y=piso-pie+.02f;transform.position=posicion;if(cuerpo!=null)cuerpo.position=posicion;Physics.SyncTransforms();
+    }
+    public void CompletarFaseFinal()
+    {
+        Derrotado=true;EnFaseFinal=true;if(puertaEntrada!=null)puertaEntrada.Sellar();if(limitesSala!=null&&limitesSala.TryGetComponent<SpawnerSala>(out var sala))sala.SellarPuertas();
+        if(TryGetComponent<SoltarEnergia>(out var energia))energia.PermitirSoltar=false;vida.FinalizarPorSecuencia();foreach(var c in GetComponentsInChildren<Collider>())c.enabled=false;
     }
     void LimpiarAvisoCarga(){if(avisoCarga!=null)Destroy(avisoCarga.gameObject);avisoCarga=null;}
     float CalcularRecorridoCarga()

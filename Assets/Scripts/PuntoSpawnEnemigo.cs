@@ -3,18 +3,22 @@ using UnityEngine;
 public class PuntoSpawnEnemigo : MonoBehaviour
 {
     [SerializeField] private GameObject prefabEnemigo;
+    [Tooltip("Opcional: enemigo ya colocado en la escena; se activa al entrar en la sala.")]
+    [SerializeField] private VidaEnemigo enemigoEnEscena;
     [SerializeField, Min(1)] private int cantidad = 1;
     [SerializeField] private bool ajustarAlSuelo = true;
     [SerializeField] private LayerMask capasSuelo = CapasJuego.Escenario;
     [SerializeField, Min(0.5f)] private float distanciaBusquedaSuelo = 5f;
     [SerializeField,Min(0)] private float dispersion;
 
-    public int Cantidad => cantidad;
-    public bool Configurado => prefabEnemigo != null && prefabEnemigo.GetComponentInChildren<VidaEnemigo>() != null && cantidad > 0;
+    public int Cantidad => enemigoEnEscena!=null?1:cantidad;
+    public VidaEnemigo EnemigoEnEscena=>enemigoEnEscena;
+    public bool Configurado => enemigoEnEscena!=null||prefabEnemigo != null && prefabEnemigo.GetComponentInChildren<VidaEnemigo>() != null && cantidad > 0;
 
     public VidaEnemigo Crear()
     {
         if (!Configurado) return null;
+        if(enemigoEnEscena!=null)return enemigoEnEscena;
         Vector3 posicion = transform.position;
         if(dispersion>0&&cantidad>1)
         {

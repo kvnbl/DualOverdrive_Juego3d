@@ -214,6 +214,10 @@ public class CamaraRobot : MonoBehaviour
 
     public void SincronizarTrasReubicacion(Transform personaje)
     { if(objetivo==personaje)ReiniciarSeguimiento(); }
+    public void AdoptarEncuadreActual()
+    {
+        giro=transform.eulerAngles.y;float a=transform.eulerAngles.x;if(a>180)a-=360;inclinacion=Mathf.Clamp(a,limitesVerticales.x,limitesVerticales.y);ReiniciarSeguimiento();
+    }
 
     private void ReiniciarSeguimiento()
     {

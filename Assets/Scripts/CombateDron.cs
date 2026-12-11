@@ -81,6 +81,11 @@ public class CombateDron : MonoBehaviour
     [SerializeField, Min(.5f)] private float radioExplosionCargada=4;
     [SerializeField, Min(.1f)] private float escalaExplosionCargada=1.1f;
     [SerializeField,Min(1)] float danioCargadoMinimo=4,danioCargadoMaximo=8;
+    [Header("Disparo con carga completa")]
+    [SerializeField,Min(2.5f)] float tamanoProyectilCargaCompleta=3.75f;
+    [SerializeField,Min(1)] float multiplicadorExplosionCargaCompleta=1.3f;
+    [SerializeField,Min(1)] float multiplicadorRadioCargaCompleta=1.2f;
+    [SerializeField] Color colorExteriorCargaCompleta=new Color(.08f,1,.25f),colorInteriorCargaCompleta=new Color(.08f,.55f,1);
     private readonly HashSet<VidaEnemigo> enemigosGolpeados = new HashSet<VidaEnemigo>();
     private void Awake()
     {
@@ -321,12 +326,15 @@ public class CombateDron : MonoBehaviour
     public bool DispararCargado(float carga)
     {
         if(!movimiento.EstaControlado()||movimiento.Inmovilizado||EnEmbestida||(TryGetComponent<EscudoDron>(out var escudo)&&escudo.Activo))return false;
+        carga=Mathf.Clamp01(carga);bool completa=carga>=1f;
         var objetivo=ObtenerObjetivoMira();var origen=puntoDisparo!=null?puntoDisparo.position:transform.position;
         if(Physics.Linecast(transform.position,origen,out var hit,CapasJuego.Escenario,QueryTriggerInteraction.Ignore))origen=hit.point+hit.normal*.02f;
         EfectosImpacto.Emitir("Descarga",origen,objetivo-origen,.7f);
         var g=new GameObject("Disparo");g.transform.position=origen;
         var bala=g.AddComponent<ProyectilDron>();bala.Preparar(prefabProyectil,objetivo-origen,velocidadProyectil*.85f,alcanceDisparo*1.4f,Mathf.Lerp(danioCargadoMinimo,danioCargadoMaximo,Mathf.Clamp01(carga)),capasDisparo,movimiento);
-        bala.ConfigurarCarga(radioExplosionCargada,prefabExplosionCargada,escalaExplosionCargada);AudioManager.Reproducir(SonidoJuego.DisparoCargado,origen);return true;
+        if(completa)bala.ConfigurarCarga(radioExplosionCargada*multiplicadorRadioCargaCompleta,prefabExplosionCargada,escalaExplosionCargada*multiplicadorExplosionCargaCompleta,tamanoProyectilCargaCompleta,colorExteriorCargaCompleta,colorInteriorCargaCompleta);
+        else bala.ConfigurarCarga(radioExplosionCargada,prefabExplosionCargada,escalaExplosionCargada);
+        AudioManager.Reproducir(SonidoJuego.DisparoCargado,origen);return true;
     }
     public void SolicitarDisparoNormal()
     {

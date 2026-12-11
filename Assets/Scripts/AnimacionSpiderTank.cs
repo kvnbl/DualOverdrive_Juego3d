@@ -24,7 +24,7 @@ public class AnimacionSpiderTank : MonoBehaviour
     void LateUpdate()
     {
         if(EstadoImpactoEnemigo.ImpideActuar(this))return;
-        if(jefe==null||jefe.Derrotado||cuerpoVisual==null)return;
+        if(jefe==null||!jefe.Activo||jefe.Derrotado||jefe.EnFaseFinal||cuerpoVisual==null)return;
         float velocidad=(transform.position-anterior).magnitude/Mathf.Max(.001f,Time.deltaTime);anterior=transform.position;paso+=Time.deltaTime*Mathf.Lerp(2,11,Mathf.Clamp01(velocidad/6));
         float marcha=Mathf.Clamp01(velocidad/1.5f);
         foreach(var p in patas)if(p.t!=null)p.t.localRotation=p.giro*Quaternion.Euler(Mathf.Sin(paso+p.fase*Mathf.PI)*amplitudPatas*marcha,0,Mathf.Cos(paso+p.fase*Mathf.PI)*amplitudPatas*.35f*marcha);

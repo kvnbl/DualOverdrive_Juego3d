@@ -226,5 +226,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a7b922f2d1225f54993372343bc50e24, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TanqueEnergia
-  vidaRecuperada: 1
+  vidaRecuperada: 3
   radioRecogida: 0.9

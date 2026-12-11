@@ -120,6 +120,7 @@ public class SpawnerSala : MonoBehaviour
     public void RestaurarCompletada()
     {
         StopAllCoroutines();
+        foreach(var punto in GetComponentsInChildren<PuntoSpawnEnemigo>())if(punto.EnemigoEnEscena!=null){punto.EnemigoEnEscena.gameObject.SetActive(false);if(Application.isPlaying)Destroy(punto.EnemigoEnEscena.gameObject);}
         Activada = Completada = true;
         EnCurso = false;
         ResolverPuertasAlCompletar();

@@ -31,7 +31,7 @@ public enum SonidoJuego
     CapturaRobot
 }
 
-public class AudioManager : MonoBehaviour
+public partial class AudioManager : MonoBehaviour
 {
     [Serializable]
     public class Sonido
@@ -51,6 +51,9 @@ public class AudioManager : MonoBehaviour
     private float volumenGeneral = 0.8f;
     [SerializeField]
     private Sonido[] sonidos;
+    [Header("Impactos")]
+    [SerializeField,Range(0f,6f),Tooltip("Refuerzo del sonido Impacto en decibelios. 0 conserva el volumen base; 3 sube aproximadamente un 40 por ciento.")]
+    private float refuerzoImpactoDb=3f;
     [Header("Musica del nivel y del jefe")]
     [SerializeField] private AudioClip musicaNivel;
     [SerializeField] private AudioClip musicaJefe;
@@ -75,6 +78,7 @@ public class AudioManager : MonoBehaviour
         }
 
         instancia = this;
+        PrepararAmbiente();
         for(int i=0;i<2;i++){var g=new GameObject("Music channel "+i);g.transform.SetParent(transform,false);musica[i]=g.AddComponent<BucleMusical>();}
         CambiarMusica(musicaNivel);
         fuentes = new AudioSource[20];
@@ -100,15 +104,17 @@ public class AudioManager : MonoBehaviour
     }
     private void CambiarMusica(AudioClip clip)
     {
+        if(musicaFinalTerminada)return;
         if (musica[canal]==null || musica[canal].Clip==clip) return;
         canal=1-canal;musica[canal].Configurar(clip,clip==musicaJefe?bucleJefe:bucleNivel,cruceBucle);
         inicioCambio=Time.unscaledTime+.15f;cambiandoMusica=true;
     }
     private void Update()
     {
+        ActualizarAmbienteFinal();
         if(musica[canal]==null)return;
         float t=cambiandoMusica?Mathf.Clamp01((Time.unscaledTime-inicioCambio)/Mathf.Max(.1f,segundosTransicion)):1;
-        float v=volumenMusica*volumenGeneral;musica[canal].Volumen=v*t;musica[1-canal].Volumen=v*(1-t);
+        float v=volumenMusica*volumenGeneral*factorMusicaFinal;musica[canal].Volumen=v*t;musica[1-canal].Volumen=v*(1-t);
         if(cambiandoMusica&&t>=1){cambiandoMusica=false;musica[1-canal].Detener();}
     }
 
@@ -127,11 +133,20 @@ public class AudioManager : MonoBehaviour
                 return false;
             s.ultimo = Time.unscaledTime;
             var fuente = instancia.fuentes[instancia.siguiente++ % instancia.fuentes.Length];
+            fuente.Stop();
             fuente.transform.position = posicion;
             fuente.pitch = UnityEngine.Random.Range(s.tono.x, s.tono.y);
-            fuente.volume = s.volumen * instancia.volumenGeneral * multiplicador;
             fuente.clip = clip;
-            fuente.Play();
+            if(evento==SonidoJuego.Impacto)
+            {
+                fuente.volume=instancia.volumenGeneral;
+                fuente.PlayOneShot(clip,s.volumen*multiplicador*Mathf.Pow(10f,instancia.refuerzoImpactoDb/20f));
+            }
+            else
+            {
+                fuente.volume=s.volumen*instancia.volumenGeneral*multiplicador;
+                fuente.Play();
+            }
             return true;
         }
 

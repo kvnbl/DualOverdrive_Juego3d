@@ -195,6 +195,7 @@ public class ControlPersonajes : MonoBehaviour
         if (indicadorDron != null)
             indicadorDron.SetActive(false);
     }
+    public void OcultarIndicadores(){if(indicadorRobot!=null)indicadorRobot.SetActive(false);if(indicadorDron!=null)indicadorDron.SetActive(false);}
 
     public void Reintentar()
     {

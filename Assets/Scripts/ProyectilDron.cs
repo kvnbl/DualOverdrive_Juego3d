@@ -12,10 +12,10 @@ public class ProyectilDron : MonoBehaviour
     private float radio=.12f,radioExplosion;
     private GameObject explosion;
     private float escalaExplosion=1.1f;
-    public void ConfigurarCarga(float alcance,GameObject fx,float escala=1.1f)
+    public void ConfigurarCarga(float alcance,GameObject fx,float escala=1.1f,float tamano=2.5f,Color? exterior=null,Color? interior=null)
     {
-        radio=.35f;radioExplosion=alcance;explosion=fx;escalaExplosion=escala;transform.localScale=Vector3.one*2.5f;
-        efecto?.ConfigurarColores(new Color(.65f,.18f,1),new Color(1,.9f,.35f));
+        radio=.35f*(tamano/2.5f);radioExplosion=alcance;explosion=fx;escalaExplosion=escala;transform.localScale=Vector3.one*tamano;
+        efecto?.ConfigurarColores(exterior??new Color(.65f,.18f,1),interior??new Color(1,.9f,.35f));
     }
     public void Preparar(GameObject modelo, Vector3 rumbo, float rapidez, float alcance, float cantidadDanio, LayerMask mascara, MovimientoRobot origenDron = null)
     {

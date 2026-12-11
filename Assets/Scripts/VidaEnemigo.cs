@@ -28,7 +28,10 @@ public class VidaEnemigo : MonoBehaviour
             return;
         }
 
-        vidaActual -= cantidad;
+        float restante=vidaActual-cantidad;
+        if(TryGetComponent<JefeSpiderTank>(out var jefe)&&jefe.IntentarFaseFinal(restante))
+        {vidaActual=Mathf.Max(1,restante);return;}
+        vidaActual = restante;
         if (respuesta == null) { respuesta=GetComponent<RespuestaVisualDanio>(); if(respuesta==null) respuesta=gameObject.AddComponent<RespuestaVisualDanio>(); }
         if (vidaActual > 0) respuesta.Mostrar(0.09f, false);
         else respuesta.Restaurar();
@@ -58,6 +61,10 @@ public class VidaEnemigo : MonoBehaviour
                 Destroy(gameObject, corte ? 0f : espera);
             return;
         }
+    }
+    public void FinalizarPorSecuencia()
+    {
+        if(vidaActual<=0)return;vidaActual=0;Protegido=true;respuesta?.Restaurar();Impacto?.Restaurar();Murio?.Invoke();
     }
 }
 

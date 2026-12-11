@@ -2,13 +2,15 @@ using System.Collections.Generic;
 using UnityEngine;
 public class ProyectilApoyo : MonoBehaviour
 {
-    [SerializeField] float velocidad=9,alcance=24,radioFinal=5.5f,danioFinal=5;
+    [SerializeField] float velocidad=12,alcance=24,radioFinal=5.5f,danioFinal=5;
+    [SerializeField,Min(0)] float distanciaTrasObjetivo=.3f;
     [SerializeField,Min(.1f)] float escalaExplosion=3f;
     Vector3 dir;float recorrido,pulso,vida;MovimientoRobot dron;bool terminado;
     readonly HashSet<NucleoJaula> nucleos=new HashSet<NucleoJaula>();
     public void Preparar(MovimientoRobot emisor,Vector3 objetivo,GameObject visual)
     {
         dron=emisor;dir=(objetivo-transform.position).normalized;
+        alcance=Mathf.Min(alcance,Vector3.Distance(transform.position,objetivo)+distanciaTrasObjetivo);
         var esfera=Resources.Load<GameObject>("Efectos/EsferaAsistencia");
         if(esfera!=null)Instantiate(esfera,transform,false);
         else if(visual!=null){var v=Instantiate(visual,transform);v.transform.localScale=Vector3.one*3.5f;foreach(var c in v.GetComponentsInChildren<Collider>())c.enabled=false;}

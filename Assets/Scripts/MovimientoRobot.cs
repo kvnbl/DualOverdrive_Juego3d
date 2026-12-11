@@ -126,6 +126,8 @@ public class MovimientoRobot : MonoBehaviour
     public event System.Action DashIniciado;
     private void Awake()
     {
+        // Cada personaje escribe solo en su propio modelo.
+        if(animador!=null&&!animador.transform.IsChildOf(transform))animador=GetComponentInChildren<Animator>(true);
         anguloVisual=modeloVisual!=null?modeloVisual.eulerAngles.y:transform.eulerAngles.y;
         rb = GetComponent<Rigidbody>();
         fisica = gameObject.scene.GetPhysicsScene();

@@ -12,7 +12,7 @@ public partial class MenuJuego : MonoBehaviour
 {
     public enum Pantalla { Jugando, Inicio, Pausa, Controles, Victoria, Derrota, Transicion }
     [SerializeField] bool esInicio;
-    [SerializeField] string tituloJuego="ROBOT Y DRON";
+    [SerializeField] string tituloJuego="DUAL OVERDRIVE";
     [SerializeField] string escenaInicio="Inicio",escenaNivel="Scene";
     [SerializeField] TMP_FontAsset fuentePixel;
     [SerializeField] Texture2D retratoJefe;
@@ -20,7 +20,7 @@ public partial class MenuJuego : MonoBehaviour
     [SerializeField] GameObject paginaInicio,paginaPausa,paginaControles,paginaVictoria,paginaDerrota,paginaTransicion;
     [SerializeField] TMP_Text avisoInicial;
     public static MenuJuego Instancia {get;private set;}
-    public static bool BloqueaEntrada=>Instancia!=null&&Instancia.Actual!=Pantalla.Jugando;
+    public static bool BloqueaEntrada=>(Instancia!=null&&Instancia.Actual!=Pantalla.Jugando)||(SecuenciaFinalJefe.Activa!=null&&SecuenciaFinalJefe.Activa.BloqueaControl);
     public Pantalla Actual {get;private set;}
     public bool EsInicio=>esInicio;
     Pantalla anterior;ControlPersonajes control;float inicioNivel;bool cargando;
@@ -37,13 +37,13 @@ public partial class MenuJuego : MonoBehaviour
     }
     void Update()
     {
-        if(Keyboard.current!=null&&Keyboard.current.escapeKey.wasPressedThisFrame)
+        if(!(SecuenciaFinalJefe.Activa!=null&&SecuenciaFinalJefe.Activa.BloqueaControl)&&Keyboard.current!=null&&Keyboard.current.escapeKey.wasPressedThisFrame)
         {
             if(Actual==Pantalla.Jugando)Pausar();else if(Actual==Pantalla.Pausa)Continuar();else if(Actual==Pantalla.Controles)VolverDeControles();
         }
         if(avisoInicial!=null)
         {
-            float t=Time.unscaledTime-inicioNivel;avisoInicial.gameObject.SetActive(!esInicio&&Actual==Pantalla.Jugando&&t<36);
+            float t=Time.unscaledTime-inicioNivel;avisoInicial.gameObject.SetActive(!esInicio&&Actual==Pantalla.Jugando&&t<36&&!(SecuenciaFinalJefe.Activa!=null&&SecuenciaFinalJefe.Activa.BloqueaControl));
             avisoInicial.text=t<12?"WASD  MOVER    ESPACIO  SALTAR / VOLAR    SHIFT  DASH\nTAB  CAMBIAR PERSONAJE    ESC PAUSA Y CONTROLES":t<24?"CLIC IZQ.  ATAQUE    MANTENER IZQ.  CARGADO\n DERECHO  LANZAMIENTO    F  ESPADA / PUNOS":"R  ASISTENCIA DEL COMPANERO\nROBOT: MANTENER R  ASISTENCIA CARGADA    X: ATAQUE CONJUNTO";
         }
     }

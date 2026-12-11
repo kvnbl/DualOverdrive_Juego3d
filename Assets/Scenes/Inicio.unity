@@ -2625,7 +2625,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MenuJuego
   esInicio: 1
-  tituloJuego: Dual Overdrive
+  tituloJuego: DUAL OVERDRIVE
   escenaInicio: Inicio
   escenaNivel: Scene
   fuentePixel: {fileID: 11400000, guid: ba76ef7b0c822c946a6708ce42d463bc, type: 2}
@@ -3545,7 +3545,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: ROBOT Y DRON
+  m_text: DUAL OVERDRIVE
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: ba76ef7b0c822c946a6708ce42d463bc, type: 2}
   m_sharedMaterial: {fileID: -2193950592417246933, guid: ba76ef7b0c822c946a6708ce42d463bc, type: 2}
